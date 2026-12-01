@@ -466,6 +466,7 @@
   /* ---------- oferta (tela final) ---------- */
   body { overflow-x: clip; }
   .oferta { position: relative; padding-top: 1vh; }
+  .of-selo { display: block; height: 30px; width: auto; margin-bottom: 8px; }
   .of-preco-val small { font-size: .38em; font-weight: 700; letter-spacing: 0; margin-right: .2em; }
   .of-brilho {
     position: absolute;
@@ -1242,7 +1243,7 @@
         'Acesso aos meus fornecedores',
       ],
       bonusTitulo: 'Você também recebe',
-      bonus: [['2 meses de licença do G4 Skills One (comunidade de líderes, +200 cursos e mentorias semanais ao vivo). Só para os 2 primeiros', 2997], ['Treinamento de Shopee', 147], ['2 meses grátis da Finco: o lucro real de cada venda no Mercado Livre, Shopee, TikTok Shop e Shein', 194]],
+      bonus: [['2 meses de licença do G4 Skills One (comunidade de líderes, +200 cursos e mentorias semanais ao vivo). Só para os 2 primeiros', 2997, 'g4.png'], ['Treinamento de Shopee', 147], ['2 meses grátis da Finco: o lucro real de cada venda no Mercado Livre, Shopee, TikTok Shop e Shein', 194]],
       preco: '<small>10x de</small> R$ 799',
       parcelas: '',
       cta: 'Quero começar minha mentoria',
@@ -1327,7 +1328,7 @@
         </div>
         <p class="of-ticket-tit">Junto com a mentoria, <span>${reais(o.bonus.reduce((s, b) => s + b[1], 0))}</span> em bônus.</p>
         <div class="of-ticket-corte"></div>
-        <ul class="of-ticket-lista">${o.bonus.map(([t, v]) => `<li><span>${esc(t)}</span><s>${reais(v)}</s></li>`).join('')}</ul>
+        <ul class="of-ticket-lista">${o.bonus.map(([t, v, selo]) => `<li><span>${selo ? `<img class="of-selo" src="/mentoria/${selo}" alt="G4" width="75" height="30">` : ''}${esc(t)}</span><s>${reais(v)}</s></li>`).join('')}</ul>
       </section>`;
 
     let lugares = '';
