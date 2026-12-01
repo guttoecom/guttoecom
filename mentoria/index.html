@@ -1213,9 +1213,9 @@
   // ---------- oferta (tela final) ----------
   // Mesma regra do banco (public.oferta_mentoria): individual = fatura R$ 20 mil+ em marketplace,
   // ou ainda não vende e a empresa fatura R$ 30 mil+; o resto vai para o grupo.
-  function ofertaDe(a) {
-    if (a.vende_marketplace === 'sim') return ['20k_50k', 'acima_50k'].includes(a.faturamento_marketplace) ? 'individual' : 'grupo';
-    return ['30k_50k', 'acima_50k'].includes(a.faturamento_empresa) ? 'individual' : 'grupo';
+  // Desde 01/12/2026 a Mentoria em Grupo saiu da página: toda aplicação vai para a Individual.
+  function ofertaDe() {
+    return 'individual';
   }
 
   const OFERTAS = {
@@ -1261,6 +1261,12 @@
   function razao(tipo, a) {
     const mks = lista((a.marketplaces || []).map(v => NO_MKT[v]).filter(Boolean));
     if (tipo === 'individual') {
+      if (a.vende_marketplace === 'sim' && !['20k_50k', 'acima_50k'].includes(a.faturamento_marketplace)) {
+        return `Você vende ${mks || 'em marketplace'} e quer crescer com método. Na mentoria individual, a gente olha a sua loja de perto e monta juntos o plano para o seu próximo nível, só você e eu.`;
+      }
+      if (a.vende_marketplace !== 'sim' && !['30k_50k', 'acima_50k'].includes(a.faturamento_empresa)) {
+        return `Você ainda não vende em marketplace. Na mentoria individual, a gente monta juntos o seu começo do jeito certo, com um plano feito para o seu negócio, só você e eu.`;
+      }
       if (a.vende_marketplace === 'sim') {
         return `Você já fatura ${FAIXA_MKT[a.faturamento_marketplace]} por mês${mks ? ` ${mks}` : ' em marketplace'}. Nesse nível, o que trava o crescimento é específico da sua loja, e é isso que vamos trabalhar juntos, só você e eu.`;
       }
