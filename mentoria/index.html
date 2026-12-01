@@ -466,7 +466,16 @@
   /* ---------- oferta (tela final) ---------- */
   body { overflow-x: clip; }
   .oferta { position: relative; padding-top: 1vh; }
-  .of-selo { display: block; height: 30px; width: auto; margin-bottom: 8px; }
+  .of-ticket-lista li.of-destaque { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding: 16px; margin-bottom: 6px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(201,162,92,.45); }
+  .of-selo { display: block; height: 36px; width: auto; padding-right: 16px; border-right: 1px solid rgba(255,255,255,.15); }
+  .of-destaque-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .of-destaque-txt b { font-size: 18px; font-weight: 800; line-height: 1.2; }
+  .of-destaque-txt small { font-size: 13.5px; font-weight: 600; line-height: 1.4; opacity: .72; }
+  .of-destaque-tag { align-self: flex-start; padding: 3px 9px; border-radius: 999px; background: #C9A25C; color: #111; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  @media (max-width: 520px) {
+    .of-ticket-lista li.of-destaque { grid-template-columns: 1fr auto; }
+    .of-selo { grid-column: 1 / -1; border-right: 0; padding-right: 0; }
+  }
   .of-preco-val small { font-size: .38em; font-weight: 700; letter-spacing: 0; margin-right: .2em; }
   .of-brilho {
     position: absolute;
@@ -1243,7 +1252,7 @@
         'Acesso aos meus fornecedores',
       ],
       bonusTitulo: 'Você também recebe',
-      bonus: [['2 meses de licença do G4 Skills One (comunidade de líderes, +200 cursos e mentorias semanais ao vivo). Só para os 2 primeiros', 2997, 'g4.png'], ['Treinamento de Shopee', 147], ['2 meses grátis da Finco: o lucro real de cada venda no Mercado Livre, Shopee, TikTok Shop e Shein', 194]],
+      bonus: [{ selo: 'g4.png', tit: 'G4 Skills One', sub: '2 meses de licença: comunidade de líderes, +200 cursos e mentorias semanais ao vivo', tag: 'Só para os 2 primeiros', valor: 2997 }, ['Treinamento de Shopee', 147], ['2 meses grátis da Finco: o lucro real de cada venda no Mercado Livre, Shopee, TikTok Shop e Shein', 194]],
       preco: '<small>10x de</small> R$ 799',
       parcelas: '',
       cta: 'Quero começar minha mentoria',
@@ -1326,9 +1335,13 @@
         <div class="of-ticket-top">
           <span class="of-ticket-tag">Você também recebe</span>
         </div>
-        <p class="of-ticket-tit">Junto com a mentoria, <span>${reais(o.bonus.reduce((s, b) => s + b[1], 0))}</span> em bônus.</p>
+        <p class="of-ticket-tit">Junto com a mentoria, <span>${reais(o.bonus.reduce((s, b) => s + (b.valor ?? b[1]), 0))}</span> em bônus.</p>
         <div class="of-ticket-corte"></div>
-        <ul class="of-ticket-lista">${o.bonus.map(([t, v, selo]) => `<li><span>${selo ? `<img class="of-selo" src="/mentoria/${selo}" alt="G4" width="75" height="30">` : ''}${esc(t)}</span><s>${reais(v)}</s></li>`).join('')}</ul>
+        <ul class="of-ticket-lista">${o.bonus.map(b => b.selo ? `<li class="of-destaque">
+          <img class="of-selo" src="/mentoria/${b.selo}" alt="G4" width="75" height="30">
+          <div class="of-destaque-txt"><span class="of-destaque-tag">${esc(b.tag)}</span><b>${esc(b.tit)}</b><small>${esc(b.sub)}</small></div>
+          <s>${reais(b.valor)}</s>
+        </li>` : `<li><span>${esc(b[0])}</span><s>${reais(b[1])}</s></li>`).join('')}</ul>
       </section>`;
 
     let lugares = '';
