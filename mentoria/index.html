@@ -466,6 +466,7 @@
   /* ---------- oferta (tela final) ---------- */
   body { overflow-x: clip; }
   .oferta { position: relative; padding-top: 1vh; }
+  .of-preco-val small { font-size: .38em; font-weight: 700; letter-spacing: 0; margin-right: .2em; }
   .of-brilho {
     position: absolute;
     inset: -120px -40vw auto;
@@ -892,12 +893,12 @@
       ['eu', 'Eu mesmo(a)'], ['equipe', 'Tenho alguém da equipe'], ['agencia', 'Contrato agência ou assessoria'],
     ] },
     // ainda não vende
-    { name: 'canal_principal', type: 'radio', label: 'Por onde você vende hoje?', options: [
+    { name: 'canal_principal', type: 'checkbox', label: 'Por onde você vende hoje?', help: 'Pode marcar mais de um.', options: [
       ['atacado', 'Atacado'], ['loja_fisica', 'Loja física'], ['instagram_whatsapp', 'Instagram e WhatsApp'],
       ['feiras', 'Feiras'], ['nao_vende', 'Ainda não vendo'],
     ] },
     { name: 'faturamento_empresa', type: 'radio', required: true, label: 'Quanto sua empresa fatura por mês?', options: [
-      ['ate_10k', 'Até R$ 10 mil'], ['10k_30k', 'R$ 10 a 30 mil'], ['30k_50k', 'R$ 30 a 50 mil'], ['acima_50k', 'Acima de R$ 50 mil'],
+      ['ate_50k', 'Até R$ 50 mil'], ['50k_100k', 'R$ 50 a 100 mil'], ['100k_300k', 'R$ 100 a 300 mil'], ['300k_1m', 'R$ 300 mil a 1 milhão'], ['acima_1m', 'Acima de R$ 1 milhão'],
     ] },
     { name: 'impedimento', type: 'text', label: 'O que te impediu de começar nos marketplaces até agora?', placeholder: 'Conta em poucas palavras', max: 500, autocapitalize: 'sentences' },
     // compromisso
@@ -1242,15 +1243,15 @@
       ],
       bonusTitulo: 'Você também recebe',
       bonus: [['Treinamento de Shopee', 147], ['2 meses grátis da Finco: o lucro real de cada venda no Mercado Livre, Shopee, TikTok Shop e Shein', 194]],
-      preco: 'R$ 2.997',
-      parcelas: 'ou em até 6x de R$ 518,09',
+      preco: '<small>10x de</small> R$ 799',
+      parcelas: '',
       cta: 'Quero começar minha mentoria',
       msg: n => `Oi! Sou ${n}, fiz a aplicação e quero começar a Mentoria Individual.`,
     },
   };
 
   const FAIXA_MKT = { ate_5k: 'até R$ 5 mil', '5k_20k': 'de R$ 5 a 20 mil', '20k_50k': 'de R$ 20 a 50 mil', acima_50k: 'mais de R$ 50 mil' };
-  const FAIXA_EMP = { ate_10k: 'até R$ 10 mil', '10k_30k': 'de R$ 10 a 30 mil', '30k_50k': 'de R$ 30 a 50 mil', acima_50k: 'mais de R$ 50 mil' };
+  const FAIXA_EMP = { ate_50k: 'até R$ 50 mil', '50k_100k': 'de R$ 50 a 100 mil', '100k_300k': 'de R$ 100 a 300 mil', '300k_1m': 'de R$ 300 mil a 1 milhão', acima_1m: 'mais de R$ 1 milhão' };
   const DIFS = { anuncios: 'anúncios que não vendem', precificacao: 'precificação', ads: 'Ads', organizacao: 'falta de tempo', crescer: 'não saber por onde crescer' };
   const CANAIS = { atacado: 'do atacado', loja_fisica: 'da loja física', instagram_whatsapp: 'do Instagram e do WhatsApp', feiras: 'das feiras' };
   const NO_MKT = { mercadolivre: 'no Mercado Livre', shopee: 'na Shopee', shein: 'na Shein', tiktokshop: 'no TikTok Shop', amazon: 'na Amazon', magalu: 'no Magalu', outro: 'em outros marketplaces' };
@@ -1264,7 +1265,7 @@
       if (a.vende_marketplace === 'sim' && !['20k_50k', 'acima_50k'].includes(a.faturamento_marketplace)) {
         return `Você vende ${mks || 'em marketplace'} e quer crescer com método. Na mentoria individual, a gente olha a sua loja de perto e monta juntos o plano para o seu próximo nível, só você e eu.`;
       }
-      if (a.vende_marketplace !== 'sim' && !['30k_50k', 'acima_50k'].includes(a.faturamento_empresa)) {
+      if (a.vende_marketplace !== 'sim' && a.faturamento_empresa === 'ate_50k') {
         return `Você ainda não vende em marketplace. Na mentoria individual, a gente monta juntos o seu começo do jeito certo, com um plano feito para o seu negócio, só você e eu.`;
       }
       if (a.vende_marketplace === 'sim') {
@@ -1275,7 +1276,7 @@
     if (a.vende_marketplace === 'sim') {
       return `Você vende ${mks || 'em marketplace'} e fatura ${FAIXA_MKT[a.faturamento_marketplace]} por mês. Na turma, você aprende o método junto com quem está no mesmo momento que você e tira dúvidas com o grupo a semana toda.`;
     }
-    const canal = CANAIS[a.canal_principal];
+    const canal = lista([].concat(a.canal_principal || []).map(v => CANAIS[v]).filter(Boolean));
     return `Você ainda não vende em marketplace${canal ? ` e hoje suas vendas vêm ${canal}` : ''}. A turma é o jeito mais rápido de começar do jeito certo: o método passo a passo e um grupo para tirar dúvidas a semana toda.`;
   }
 
@@ -1315,8 +1316,6 @@
     const item = t => `<li><span class="of-ck" aria-hidden="true">${CHECK}</span><span>${esc(marcar(t))}</span></li>`;
 
     const motivo = txt('motivo') || '';
-    const pil = pilares(tipo, answers);
-    const organizar = (answers.dificuldades || []).includes('organizacao');
     const grupo = tipo === 'grupo';
     const rv = (d = 0) => `data-rv style="--d:${d}ms"`;
 
@@ -1347,19 +1346,6 @@
         <p class="of-kicker" ${rv()}>Responda para você mesmo(a)</p>
         <ol class="of-q3">${perguntasSim(tipo, answers).map((q, i) => `<li ${rv(i * 120)}>${esc(q)}</li>`).join('')}</ol>
         <p class="of-q3-fim" ${rv(360)}>Se a resposta foi sim para as três, a ${esc(o.nome)} foi feita para você.</p>
-      </section>
-
-      <section class="of-mvt of-full">
-        <p class="of-kicker" ${rv()}>O método</p>
-        <h2 class="of-mvt-tit" ${rv(80)}>MVT<span class="dot">.</span></h2>
-        <p class="of-mvt-sub" ${rv(160)}>Os 3 passos que vamos aplicar na sua loja, nesta ordem:</p>
-        <ol class="of-passos">${pil.map((p, i) => `
-          <li class="of-passo" ${rv(i * 140)}>
-            <span class="of-letra" aria-hidden="true">${p.l}</span>
-            <div><b>${esc(p.t)}</b><ul class="of-faz">${p.itens.map(t => `<li>${esc(t)}</li>`).join('')}</ul>${p.seu ? `<p class="of-seu">No seu caso: ${esc(p.seu)}</p>` : ''}</div>
-          </li>`).join('')}
-        </ol>
-        ${organizar ? `<p class="of-seu of-seu-extra" ${rv()}>E para a falta de tempo: uma rotina semanal simples para manter tudo andando.</p>` : ''}
       </section>
 
       <section class="of-sec">
@@ -1474,7 +1460,7 @@
       faturamento_marketplace: vende === 'sim' ? answers.faturamento_marketplace || null : null,
       dificuldades: vende === 'sim' ? answers.dificuldades || [] : [],
       quem_cuida: vende === 'sim' ? answers.quem_cuida || null : null,
-      canal_principal: vende === 'nao' ? answers.canal_principal || null : null,
+      canal_principal: vende === 'nao' && (answers.canal_principal || []).length ? answers.canal_principal.join(',') : null,
       faturamento_empresa: vende === 'nao' ? answers.faturamento_empresa || null : null,
       impedimento: vende === 'nao' ? txt('impedimento') : null,
       motivo: txt('motivo'),
