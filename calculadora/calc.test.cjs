@@ -154,3 +154,22 @@ test("Mercado Livre: comissão reduzida da categoria de R$ 150 a R$ 700", () => 
     for (let c = Math.round(sugerido * 100) - 1; c > 0; c -= 3) assert.ok(!ok(c / 100), custo + ": " + c / 100);
   }
 });
+
+test("Mercado Livre: peso volumétrico e frete grátis rápido abaixo de R$ 79", () => {
+  const e = { custo: 20, imposto: 0.05, margem: 0.15, peso: 400, comissaoClassico: 0.14, comissaoPremium: 0.19, precoManual: 60 };
+  const r = (x) => C.mlPrecificar({ ...e, ...x });
+  assert.equal(r({}).envio, 8.25);
+  const caixa = r({ altura: 10, largura: 20, comprimento: 31 });
+  assert.deepEqual([caixa.envio, caixa.peloVolume], [8.65, true]); // 1,033 kg
+  assert.equal(r({ altura: 10, largura: 20, comprimento: 30 }).envio, 8.45); // 1 kg exato fica na faixa até 1 kg
+  assert.equal(r({ altura: 10, largura: 20 }).envio, 8.25); // faltando medida, vale o peso
+  assert.equal(r({ altura: 2, largura: 10, comprimento: 10 }).peloVolume, false);
+  // o frete rápido custa a coluna de R$ 79 a R$ 99,99, sem o teto de metade do preço, e não muda nada a partir de R$ 79
+  for (const p of [10, 18.99, 30, 78.99]) assert.equal(r({ precoManual: p, freteRapido: true }).envio, 13.85);
+  for (const p of [79, 120, 300]) assert.equal(r({ precoManual: p, freteRapido: true }).envio, r({ precoManual: p }).envio);
+  for (const custo of [1, 3, 10, 25, 40, 60]) {
+    const x = { custo, freteRapido: true }, s = r({ ...x, precoManual: 0 }).sugerido;
+    assert.ok(r({ ...x, precoManual: s }).atingiu, String(custo));
+    for (let c = Math.round(s * 100) - 1; c > 0; c--) assert.ok(!r({ ...x, precoManual: c / 100 }).atingiu, custo + ": " + c / 100);
+  }
+});

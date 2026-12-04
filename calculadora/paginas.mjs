@@ -237,7 +237,7 @@ const PML = {
   ],
   peso: [
     "Que peso eu coloco?",
-    "O do produto já embalado. O Mercado Livre compara o peso da balança com o peso volumétrico (altura × largura × profundidade em centímetros ÷ 6.000, em quilos) e cobra pelo maior. Uma caixa de 30 × 20 × 10 cm conta como 1 kg, mesmo que pese 400 g.",
+    "O do produto já embalado. O Mercado Livre compara o peso da balança com o peso volumétrico (altura × largura × profundidade em centímetros ÷ 6.000, em quilos) e cobra pelo maior. Uma caixa de 30 × 20 × 10 cm conta como 1 kg, mesmo que pese 400 g. Preencha a altura, a largura e o comprimento da embalagem e a calculadora faz essa conta.",
   ],
   flex: [
     "A calculadora serve para o Flex?",

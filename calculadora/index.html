@@ -666,12 +666,18 @@
         { id: "embalagem", rot: "Custo da embalagem", tipo: "brl", ex: 0.5 },
         { id: "outros", rot: "Outros custos", tipo: "brl", ex: 1, dica: "Etiqueta, brinde, frete até a agência." }
       ] },
-      { titulo: "Anúncio e envio", campos: [
+      { titulo: "Anúncio", campos: [
         { id: "categoria", rot: "Categoria do produto", tipo: "categoria", ex: null, largo: true, dica: "Digite o produto e escolha a categoria: a comissão entra sozinha." },
         { id: "premium", rot: "Tipo de anúncio", tipo: "simnao", ex: false, sim: "Premium", nao: "Clássico" },
         { id: "comissaoClassico", rot: "Comissão do Clássico", tipo: "pct", ex: 14, seNao: "premium", fixo: true, dica: "De 10% a 14%. Busque a categoria ou digite a do seu anúncio." },
-        { id: "comissaoPremium", rot: "Comissão do Premium", tipo: "pct", ex: 19, se: "premium", fixo: true, dica: "De 15% a 19%. Busque a categoria ou digite a do seu anúncio." },
-        { id: "peso", rot: "Peso com a embalagem", tipo: "g", ex: 300, largo: true, dica: "Em gramas. Caixa grande e leve paga pelo volume: altura × largura × profundidade em cm ÷ 6 = gramas. Use o maior dos dois." }
+        { id: "comissaoPremium", rot: "Comissão do Premium", tipo: "pct", ex: 19, se: "premium", fixo: true, dica: "De 15% a 19%. Busque a categoria ou digite a do seu anúncio." }
+      ] },
+      { titulo: "Envio", campos: [
+        { id: "peso", rot: "Peso com a embalagem", tipo: "g", ex: 300, dica: "Em gramas, já embalado." },
+        { id: "altura", rot: "Altura", tipo: "cm", ex: null },
+        { id: "largura", rot: "Largura", tipo: "cm", ex: null },
+        { id: "comprimento", rot: "Comprimento", tipo: "cm", ex: null, dica: "Medidas da embalagem. O frete usa o maior: peso ou volume." },
+        { id: "freteRapido", rot: "Frete grátis rápido abaixo de R$ 79", tipo: "simnao", ex: false, largo: true, dica: "Opcional e mais caro. A partir de R$ 79 ele já vale para todos." }
       ] },
       { titulo: "Imposto e margem", campos: [
         { id: "imposto", rot: "Imposto sobre a venda", tipo: "pct", ex: 5 },
@@ -829,7 +835,7 @@
         else if (c.tipo === "simnao") {
           el.innerHTML = '<label id="' + inputId + '-rot">' + c.rot + '</label><div class="simnao" role="group" aria-labelledby="' + inputId + '-rot">' +
             '<button type="button" data-v="1" aria-pressed="' + (!!t[c.id]) + '">' + (c.sim || "Sim") + '</button>' +
-            '<button type="button" data-v="0" aria-pressed="' + (!t[c.id]) + '">' + (c.nao || "Não") + '</button></div>';
+            '<button type="button" data-v="0" aria-pressed="' + (!t[c.id]) + '">' + (c.nao || "Não") + '</button></div>' + (c.dica ? '<p class="dica">' + c.dica + "</p>" : "");
           el.querySelectorAll("button").forEach(function (b) {
             b.addEventListener("click", function () {
               t[c.id] = b.dataset.v === "1";
@@ -839,7 +845,7 @@
           });
         } else {
           var pre = c.tipo === "brl" ? '<span class="pre">R$</span>' : "";
-          var suf = c.tipo === "pct" ? '<span class="suf">%</span>' : c.tipo === "g" ? '<span class="suf">g</span>' : "";
+          var suf = c.tipo === "pct" ? '<span class="suf">%</span>' : c.tipo === "g" || c.tipo === "cm" ? '<span class="suf">' + c.tipo + "</span>" : "";
           var ph = c.tipo === "brl" ? "0,00" : c.id === "roas" ? "sem Ads" : "0";
           el.innerHTML = '<label for="' + inputId + '">' + c.rot + "</label>" +
             '<div class="caixa">' + pre + '<input id="' + inputId + '" type="text" inputmode="decimal" enterkeyhint="next" placeholder="' + ph + '">' + suf + "</div>" +
@@ -965,7 +971,7 @@
   function ehExemplo(id) {
     var t = textosDe(id);
     return FERRAMENTAS[id].grupos.every(function (g) {
-      return g.campos.every(function (c) { return t[c.id] === (c.tipo === "simnao" ? c.ex : paraTexto(c.ex, c.tipo)); });
+      return g.campos.every(function (c) { return c.tipo === "simnao" ? !!t[c.id] === c.ex : (t[c.id] || "") === paraTexto(c.ex, c.tipo); });
     });
   }
   function atualizarCta(id, r) {
@@ -1088,7 +1094,7 @@
     var linhas = [
       linha(r.usandoManual ? "Preço testado" : "Preço de venda", brl(r.preco), "total"),
       linha("Comissão " + (v.premium ? "Premium" : "Clássico"), "− " + brl(r.comissao), "menos", pct(r.comissaoPct)),
-      linha("Custo de envio", "− " + brl(r.envio), "menos", r.faixaPeso.toLowerCase()),
+      linha("Custo de envio", "− " + brl(r.envio), "menos", r.faixaPeso.toLowerCase() + (r.peloVolume ? ", pelo volume" : "")),
       linha("Cai na conta", brl(r.liquido), "total")
     ];
     if (r.ads > 0) linhas.push(linha("Mercado Ads", "− " + brl(r.ads), "menos", "preço ÷ ROAS"));
@@ -1103,6 +1109,8 @@
       ? "Sugerido para " + pct(r.margemDesejada, 1) + " de margem: <b>" + (r.sugerido > 0 ? brl(r.sugerido) : "sem preço possível") + "</b>. Abaixo, a conta do preço testado."
       : "Preço para ter " + pct(r.margemDesejada, 1) + " de margem depois da comissão e do envio.";
     if (r.comissaoReduzida) nota += " De R$ 150 a R$ 700 essa categoria paga comissão de " + pct(r.comissaoPct) + ".";
+    if (r.peloVolume) nota += " O frete é cobrado pelo volume da embalagem: <b>" + (r.pesoVolume / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " kg</b>.";
+    if (r.rapidoOpcional) nota += " Inclui o frete grátis rápido, opcional nesse preço.";
     if (r.melhorAbaixo) nota += " A <b>" + brl(r.melhorAbaixo.preco) + "</b> o envio é mais barato e " + (r.melhorAbaixo.lucro >= 0 ? "o lucro sobe para " + brl(r.melhorAbaixo.lucro) : "o prejuízo cai para " + brl(-r.melhorAbaixo.lucro)) + ".";
     return {
       rotulo: r.usandoManual ? "Lucro no preço testado" : "Preço sugerido",
