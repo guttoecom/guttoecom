@@ -29,12 +29,17 @@
   function resumo(id, v) {
     var C = window.Calc;
     if (!C) return null;
-    var r, d = { ferramenta: id, plataforma: id === 'tiktok' ? 'tiktok' : 'shopee' };
+    var r, d = { ferramenta: id, plataforma: id === 'tiktok' ? 'tiktok' : id === 'mercado-livre' ? 'mercado_livre' : 'shopee' };
     try {
       if (id === 'tiktok') {
         r = C.tiktokPrecificar(v);
         d.preco = r2(r.preco); d.custos = r2(r.custos); d.lucro = r2(r.lucro); d.margem_pct = pct(r.margem);
         d.margem_desejada_pct = pct(v.margem); d.afiliado = Number(v.afiliadoPct) > 0; d.frete_gratis = !!v.freteGratis;
+      } else if (id === 'mercado-livre') {
+        r = C.mlPrecificar(v);
+        d.preco = r2(r.preco); d.custos = r2(r.custos); d.lucro = r2(r.lucro); d.margem_pct = pct(r.margem);
+        d.margem_desejada_pct = pct(v.margem); d.preco_sugerido = r2(r.sugerido); d.preco_manual = !!r.usandoManual;
+        d.usa_ads = Number(v.roas) > 0; d.anuncio = v.premium ? 'premium' : 'classico';
       } else if (id === 'shopee-reversa') {
         r = C.shopeeReversa(v);
         d.preco = r2(r.preco || v.preco); d.custos = r2((r.custo || 0) + (r.embalagem || 0) + (r.outros || 0)); d.lucro = r2(r.lucro); d.margem_pct = pct(r.margem);

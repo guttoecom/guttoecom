@@ -157,7 +157,119 @@
     return precos.map((p) => resultadoTiktok(n(p), c));
   }
 
-  const api = { shopeePrecificar, shopeeReversa, tiktokPrecificar, tiktokComparar, shopeeFaixa, TIKTOK };
+  /* ---------------- Mercado Livre ---------------- */
+
+  // Custo de envio (Full, Coleta e Agências; reputação verde, MercadoLíder ou sem reputação), cobrado em toda venda.
+  // Copiado em 04/12/2026 de https://www.mercadolivre.com.br/ajuda/40538
+  const ML_FAIXAS = [[0, 18.99], [19, 48.99], [49, 78.99], [79, 99.99], [100, 119.99], [120, 149.99], [150, 199.99], [200, Infinity]];
+  // [peso máximo em gramas, custo em cada faixa de preço acima]
+  const ML_ENVIO = [
+    [300, 5.65, 6.85, 8.15, 12.95, 14.95, 16.95, 19.05, 21.65],
+    [500, 5.95, 6.95, 8.25, 13.85, 16.15, 18.15, 20.45, 23.25],
+    [1000, 6.05, 7.15, 8.45, 14.45, 16.85, 19.05, 21.35, 24.45],
+    [1500, 6.15, 7.35, 8.65, 14.75, 17.15, 19.45, 21.75, 25.45],
+    [2000, 6.25, 7.45, 8.75, 15.05, 17.65, 19.85, 22.25, 25.55],
+    [3000, 6.35, 8.65, 9.15, 16.45, 19.15, 21.65, 24.35, 27.05],
+    [4000, 6.45, 8.75, 9.75, 17.85, 20.75, 23.35, 26.35, 29.25],
+    [5000, 6.55, 8.85, 10.25, 19.75, 22.85, 26.05, 29.25, 32.45],
+    [6000, 6.65, 8.95, 10.35, 25.95, 29.15, 33.35, 36.45, 40.85],
+    [7000, 6.75, 9.05, 10.45, 27.55, 31.65, 36.75, 40.85, 45.25],
+    [8000, 6.85, 9.25, 10.55, 29.45, 34.35, 39.25, 44.15, 49.35],
+    [9000, 6.95, 9.35, 10.65, 30.25, 35.25, 40.35, 45.35, 50.75],
+    [10000, 7.05, 9.45, 10.85, 38.25, 45.05, 51.95, 58.75, 65.85],
+    [11000, 7.05, 9.65, 11.05, 41.65, 48.55, 55.45, 62.35, 69.35],
+    [13000, 7.15, 10.05, 11.45, 42.55, 49.75, 56.85, 63.85, 70.95],
+    [15000, 7.25, 10.25, 11.65, 45.55, 52.95, 60.55, 68.15, 75.65],
+    [17000, 7.35, 10.45, 11.85, 48.95, 56.55, 64.05, 71.35, 79.35],
+    [20000, 7.45, 10.65, 12.05, 55.15, 64.35, 73.55, 82.75, 91.95],
+    [25000, 7.65, 11.05, 12.25, 64.55, 75.75, 85.45, 96.25, 106.85],
+    [30000, 7.75, 11.25, 12.45, 66.45, 76.05, 86.25, 97.15, 107.85],
+    [40000, 7.85, 11.45, 12.65, 68.35, 79.65, 89.75, 100.05, 107.95],
+    [50000, 7.95, 11.65, 12.85, 70.95, 81.85, 92.85, 103.45, 111.65],
+    [60000, 8.05, 11.85, 13.05, 75.55, 87.25, 99.05, 110.25, 119.05],
+    [70000, 8.15, 12.05, 13.25, 80.95, 93.75, 105.95, 118.05, 127.45],
+    [80000, 8.25, 12.25, 13.45, 84.65, 97.95, 110.75, 123.35, 133.15],
+    [90000, 8.35, 12.45, 13.65, 94.05, 108.35, 122.95, 136.95, 147.85],
+    [100000, 8.45, 12.65, 13.85, 107.45, 124.85, 140.45, 156.45, 168.85],
+    [125000, 8.55, 12.85, 14.05, 120.15, 138.95, 156.95, 174.85, 188.85],
+    [150000, 8.65, 12.85, 14.25, 127.45, 147.05, 166.55, 185.55, 200.35],
+    [Infinity, 8.75, 12.85, 14.45, 167.05, 193.35, 218.45, 243.45, 262.85],
+  ];
+  const mlFaixa = (p) => { const i = ML_FAIXAS.findIndex(([, ate]) => p <= ate + 1e-9); return i < 0 ? ML_FAIXAS.length - 1 : i; };
+  const mlLinha = (gramas) => ML_ENVIO.find(([ate]) => n(gramas) <= ate);
+  /** Custo de envio de uma venda. Abaixo de R$ 19 é no máximo metade do preço. */
+  function mlEnvio(preco, gramas) {
+    const i = mlFaixa(preco), valor = mlLinha(gramas)[i + 1];
+    return i === 0 ? Math.min(valor, preco / 2) : valor;
+  }
+  const mlTextoPeso = (gramas) => {
+    const i = ML_ENVIO.indexOf(mlLinha(gramas)), kg = (g) => String(g / 1000).replace(".", ",");
+    return i === 0 ? "Até 0,3 kg" : i === ML_ENVIO.length - 1 ? "Mais de 150 kg" : kg(ML_ENVIO[i - 1][0]) + " a " + kg(ML_ENVIO[i][0]) + " kg";
+  };
+
+  // Categorias selecionadas têm comissão menor de R$ 150 a R$ 700 (https://www.mercadolivre.com.br/ajuda/51251).
+  const mlReduzida = (p) => p >= 150 && p <= 700;
+  const mlComissao = (p, c) => (mlReduzida(p) ? c.comissaoReduzida : c.comissaoNormal);
+  // As faixas de envio, com a última cortada onde a comissão reduzida acaba.
+  const ML_TRECHOS = [...ML_FAIXAS.slice(0, -1), [200, 700], [700.01, Infinity]];
+
+  /** Menor preço, em centavos cheios, que paga os custos, as taxas e a margem com o envio e a comissão da faixa em que ele cai. */
+  function mlSugerido(c, margem) {
+    const custos = c.custos;
+    for (let i = 0; i < ML_TRECHOS.length; i++) {
+      const [de, ate] = ML_TRECHOS[i], envio = mlLinha(c.peso)[Math.min(i, ML_FAIXAS.length - 1) + 1];
+      const sobra = 1 - mlComissao(de, c) - c.imposto - (c.roas > 0 ? 1 / c.roas : 0) - margem;
+      if (!(sobra > 0)) continue;
+      let exato = (custos + envio) / sobra;
+      if (i === 0 && sobra > 0.5) { // envio limitado à metade do preço
+        const comTeto = custos / (sobra - 0.5);
+        if (comTeto <= 2 * envio) exato = comTeto;
+      }
+      const p = Math.max(de, Math.ceil(exato * 100 - 1e-6) / 100);
+      if (p <= ate) return p;
+    }
+    return 0;
+  }
+
+  function mlResultado(preco, c) {
+    const comissaoPct = mlComissao(preco, c), comissao = preco * comissaoPct, envio = mlEnvio(preco, c.peso), imposto = preco * c.imposto;
+    const ads = c.roas > 0 ? preco / c.roas : 0;
+    const liquido = preco - comissao - envio; // o que cai na conta
+    const lucro = liquido - imposto - ads - c.custos;
+    return { preco, comissaoPct, comissao, envio, imposto, ads, liquido, lucro, margem: preco ? lucro / preco : 0 };
+  }
+
+  /**
+   * Precificador do Mercado Livre: preço sugerido pela margem e o resultado do preço usado (testado ou sugerido).
+   * comissaoClassicoReduzida / comissaoPremiumReduzida (opcionais): a comissão da categoria de R$ 150 a R$ 700.
+   */
+  function mlPrecificar(e) {
+    const c = {
+      custos: n(e.custo) + n(e.embalagem) + n(e.outros), peso: n(e.peso), imposto: n(e.imposto), roas: n(e.roas),
+      comissaoNormal: e.premium ? n(e.comissaoPremium) : n(e.comissaoClassico),
+    };
+    const reduzida = e.premium ? e.comissaoPremiumReduzida : e.comissaoClassicoReduzida;
+    c.comissaoReduzida = typeof reduzida === "number" ? reduzida : c.comissaoNormal;
+    const margemDesejada = n(e.margem);
+    const sugerido = c.custos > 0 ? mlSugerido(c, margemDesejada) : 0;
+    const manual = n(e.precoManual);
+    const preco = manual > 0 ? manual : sugerido;
+    const i = mlFaixa(preco), r = mlResultado(preco, c);
+    // Logo acima do limite da faixa o envio sobe de uma vez: o preço mais alto da faixa de baixo pode dar mais lucro.
+    let melhorAbaixo = null;
+    for (let k = 0; k < i; k++) {
+      const x = mlResultado(ML_FAIXAS[k][1], c);
+      if (x.lucro > r.lucro + 0.005 && (!melhorAbaixo || x.lucro > melhorAbaixo.lucro)) melhorAbaixo = { preco: x.preco, lucro: x.lucro };
+    }
+    return {
+      ...r, custos: c.custos, sugerido, semCusto: !(c.custos > 0), semPreco: c.custos > 0 && !(sugerido > 0),
+      comissaoReduzida: r.comissaoPct !== c.comissaoNormal, usandoManual: manual > 0,
+      margemDesejada, atingiu: r.margem >= margemDesejada - 1e-9, melhorAbaixo, faixaPeso: mlTextoPeso(c.peso),
+      faixa: i === 0 ? "Até R$ 18,99" : i === ML_FAIXAS.length - 1 ? "R$ 200 ou mais" : "R$ " + ML_FAIXAS[i][0] + " a R$ " + String(ML_FAIXAS[i][1]).replace(".", ","),
+    };
+  }
+
+  const api = { shopeePrecificar, shopeeReversa, tiktokPrecificar, tiktokComparar, shopeeFaixa, TIKTOK, mlPrecificar, mlEnvio, ML_FAIXAS, ML_ENVIO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Calc = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -197,6 +197,11 @@
   }
   .caixa .suf + input, .caixa input:first-child { padding-left: 14px; }
   .caixa input::placeholder { color: #B3AEA5; font-weight: 600; }
+  .cat-lista { margin: 6px 0 0; padding: 4px; list-style: none; max-height: 292px; overflow-y: auto; border: 1.5px solid var(--border-strong); border-radius: 12px; background: var(--white); }
+  .cat-lista li { padding: 10px 12px; border-radius: 9px; cursor: pointer; line-height: 1.35; }
+  .cat-lista li:hover, .cat-lista li[aria-selected="true"] { background: var(--off-white); }
+  .cat-lista b { display: block; font-size: 15px; font-weight: 800; color: var(--black); }
+  .cat-lista small { display: block; font-size: 12.5px; color: var(--gray); }
   .dica { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--gray); }
 
   .simnao { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; background: var(--off-white); border-radius: 12px; }
@@ -411,9 +416,16 @@
   .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 24px 0 0; }
   .btn-sec { display: inline-flex; align-items: center; padding: 11px 18px; border-radius: 999px; border: 1.5px solid var(--border-strong); background: var(--white); color: var(--black); font-weight: 800; font-size: 14.5px; text-decoration: none; transition: border-color .2s; }
   .btn-sec:hover { border-color: var(--black); }
-  @media (max-width: 420px) {
-    .seg button { padding: 8px 12px; font-size: 13px; }
+  @media (max-width: 480px) {
+    .seg { grid-auto-columns: auto; }
+    .seg button { padding: 9px 8px; font-size: 12.5px; letter-spacing: -0.02em; }
     .logo { font-size: 22px; }
+  }
+  @media (max-width: 359px) {
+    .top { gap: 8px; }
+    .seg button { padding: 9px 5px; font-size: 11px; }
+    .logo { font-size: 19px; }
+    h1 { font-size: 33px; }
   }
   @media (max-width: 559px) {
     .modos { flex-wrap: nowrap; }
@@ -434,12 +446,13 @@
     <span class="ind" aria-hidden="true"></span>
     <button type="button" role="tab" id="tab-shopee" data-plat="shopee" aria-selected="true">Shopee</button>
     <button type="button" role="tab" id="tab-tiktok" data-plat="tiktok" aria-selected="false">TikTok Shop</button>
+    <button type="button" role="tab" id="tab-ml" data-plat="ml" aria-selected="false">Mercado Livre</button>
   </div>
 </header>
 
 <main>
   <section class="intro">
-    <h1 class="sobe d1"><span id="h1-verbo">Quanto sobra</span><br>na <span class="troca" id="h1-plat">Shopee</span><span class="dot">.</span></h1>
+    <h1 class="sobe d1"><span id="h1-verbo">Quanto sobra</span><br><span id="h1-prep">na</span> <span class="troca" id="h1-plat">Shopee</span><span class="dot">.</span></h1>
     <p class="sub sobe d2" id="sub">Coloque o preço que você pratica e veja o que a Shopee desconta, quanto cai na conta e o lucro que fica. Também mostra o preço mínimo para bater a sua meta.</p>
   </section>
 
@@ -509,7 +522,7 @@
         <details><summary>Que imposto eu coloco na calculadora?</summary><p>O percentual que você paga sobre o faturamento. No Simples Nacional, divida o DAS do mês pelo faturamento do mês: R$ 600 de DAS em R$ 10.000 vendidos = 6%. No MEI o DAS é um valor fixo por mês, então coloque 0 e lembre de tirar esse valor do lucro do mês. Se tiver dúvida, use o número que o seu contador passar.</p></details>
       </div>
       <p class="seo-autor">Feita por <b>Léo Gutemberg, pela gutto</b>, assessoria de marketplaces para confecções. As contas são as mesmas das planilhas que usamos com nossos clientes, de quem já vendeu mais de R$ 20 milhões em marketplaces. Taxas conferidas em <time datetime="2026-10-17">outubro de 2026</time>.</p>
-      <p class="seo-links">Veja também: <a href="/calculadora">Calculadora de preço Shopee</a> · <a href="/calculadora/tiktok-shop">Calculadora de preço TikTok Shop</a> · <a href="/calculadora/shopee/taxas">Taxas da Shopee 2026</a></p>
+      <p class="seo-links">Veja também: <a href="/calculadora">Calculadora de preço Shopee</a> · <a href="/calculadora/tiktok-shop">Calculadora de preço TikTok Shop</a> · <a href="/calculadora/mercado-livre">Calculadora de preço Mercado Livre</a> · <a href="/calculadora/shopee/taxas">Taxas da Shopee 2026</a></p>
     </section>
   <!-- CONTEUDO:FIM -->
 
@@ -644,6 +657,32 @@
       ]
     }
   };
+  FERRAMENTAS["mercado-livre"] = {
+    verbo: "Quanto cobrar",
+    sub: "Coloque seus custos, o peso e a margem que você quer. A calculadora acha o preço com a comissão do Clássico ou do Premium, o custo de envio, imposto e Ads.",
+    grupos: [
+      { titulo: "Custos por unidade", campos: [
+        { id: "custo", rot: "Custo do produto", tipo: "brl", ex: 30 },
+        { id: "embalagem", rot: "Custo da embalagem", tipo: "brl", ex: 0.5 },
+        { id: "outros", rot: "Outros custos", tipo: "brl", ex: 1, dica: "Etiqueta, brinde, frete até a agência." }
+      ] },
+      { titulo: "Anúncio e envio", campos: [
+        { id: "categoria", rot: "Categoria do produto", tipo: "categoria", ex: null, largo: true, dica: "Digite o produto e escolha a categoria: a comissão entra sozinha." },
+        { id: "premium", rot: "Tipo de anúncio", tipo: "simnao", ex: false, sim: "Premium", nao: "Clássico" },
+        { id: "comissaoClassico", rot: "Comissão do Clássico", tipo: "pct", ex: 14, seNao: "premium", fixo: true, dica: "De 10% a 14%. Busque a categoria ou digite a do seu anúncio." },
+        { id: "comissaoPremium", rot: "Comissão do Premium", tipo: "pct", ex: 19, se: "premium", fixo: true, dica: "De 15% a 19%. Busque a categoria ou digite a do seu anúncio." },
+        { id: "peso", rot: "Peso com a embalagem", tipo: "g", ex: 300, largo: true, dica: "Em gramas. Caixa grande e leve paga pelo volume: altura × largura × profundidade em cm ÷ 6 = gramas. Use o maior dos dois." }
+      ] },
+      { titulo: "Imposto e margem", campos: [
+        { id: "imposto", rot: "Imposto sobre a venda", tipo: "pct", ex: 5 },
+        { id: "margem", rot: "Margem de lucro desejada", tipo: "pct", ex: 15, dica: "Quanto do preço você quer que vire lucro." }
+      ] },
+      { titulo: "Ads e teste de preço", campos: [
+        { id: "roas", rot: "ROAS do Mercado Ads", tipo: "num", ex: null, dica: "Deixe vazio se não usa Ads." },
+        { id: "precoManual", rot: "Preço para testar", tipo: "brl", ex: null, dica: "Vazio: usa o preço sugerido. Preenchido: mostra quanto sobra nele." }
+      ] }
+    ]
+  };
   var COMP_PADRAO = [39.9, 49.9, 50, 59.9, 79.9];
 
   /* ---------- estado (lembrado só neste navegador) ---------- */
@@ -651,11 +690,12 @@
   var estado = { plat: "shopee", modo: "preco", textos: {}, comp: null };
   try { var salvo = JSON.parse(localStorage.getItem(CHAVE) || "null"); if (salvo && typeof salvo === "object") estado = Object.assign(estado, salvo); } catch (e) {}
   // cada calculadora tem a sua URL (SEO): a página manda; links antigos com # vão para a página certa
-  var URLS = { "shopee-preco": "/calculadora", "shopee-reversa": "/calculadora/shopee/quanto-sobra", tiktok: "/calculadora/tiktok-shop" };
+  var URLS = { "shopee-preco": "/calculadora", "shopee-reversa": "/calculadora/shopee/quanto-sobra", tiktok: "/calculadora/tiktok-shop", "mercado-livre": "/calculadora/mercado-livre" };
   var TITULOS = {
     "shopee-preco": "Calculadora Shopee 2026: preço ideal com taxas e margem | gutto.",
     "shopee-reversa": "Quanto a Shopee desconta? Calculadora de lucro por venda 2026 | gutto.",
-    tiktok: "Calculadora TikTok Shop 2026: preço, taxas e lucro | gutto."
+    tiktok: "Calculadora TikTok Shop 2026: preço, taxas e lucro | gutto.",
+    "mercado-livre": "Calculadora Mercado Livre 2026: preço, taxas e frete | gutto."
   };
   var hash = (location.hash || "").replace("#", "");
   var destinoHash = hash === "tiktok" ? URLS.tiktok : hash === "reversa" ? URLS["shopee-reversa"] : null;
@@ -663,7 +703,7 @@
   if (window.CALC_PAGINA) { estado.plat = window.CALC_PAGINA.plat; estado.modo = window.CALC_PAGINA.modo; }
   function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(estado)); } catch (e) {} }
 
-  function ferramentaId() { return estado.plat === "tiktok" ? "tiktok" : estado.modo === "reversa" ? "shopee-reversa" : "shopee-preco"; }
+  function ferramentaId() { return estado.plat === "ml" ? "mercado-livre" : estado.plat === "tiktok" ? "tiktok" : estado.modo === "reversa" ? "shopee-reversa" : "shopee-preco"; }
   function textosDe(id) {
     if (!estado.textos[id]) {
       var t = {};
@@ -676,11 +716,92 @@
     var t = textosDe(id), v = {};
     FERRAMENTAS[id].grupos.forEach(function (g) {
       g.campos.forEach(function (c) {
+        if (c.tipo === "categoria") return;
         if (c.tipo === "simnao") v[c.id] = !!t[c.id];
         else { var x = lerNumero(t[c.id]); x = x == null ? 0 : x; v[c.id] = c.tipo === "pct" ? x / 100 : x; }
       });
     });
+    if (t.comissoes) { v.comissaoClassicoReduzida = t.comissoes.classico.reduzida; v.comissaoPremiumReduzida = t.comissoes.premium.reduzida; }
     return v;
+  }
+
+  /* ---------- categoria do Mercado Livre: busca no sistema da gutto (guttoecom/gutto-app, /api/calculadora/ml) ---------- */
+  var API_ML = "/app/api/calculadora/ml";
+  function pedirMl(query, sinal) {
+    return fetch(API_ML + query, { signal: sinal, credentials: "omit" }).then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(String(r.status))); })
+      .then(function (j) { return j && j.ok ? j : Promise.reject(new Error("resposta")); });
+  }
+  function textoComissoes(c) {
+    var s = "Comissão da categoria: <b>" + pct(c.classico.normal) + "</b> no Clássico e <b>" + pct(c.premium.normal) + "</b> no Premium.";
+    if (c.classico.reduzida !== c.classico.normal || c.premium.reduzida !== c.premium.normal) s += " De R$ 150 a R$ 700: " + pct(c.classico.reduzida) + " e " + pct(c.premium.reduzida) + ".";
+    return s;
+  }
+  function campoCategoria(el, c, t) {
+    var id = "f-" + c.id;
+    el.innerHTML = '<label for="' + id + '">' + c.rot + '</label><div class="caixa"><input id="' + id + '" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + id + '-lista" aria-describedby="' + id + '-dica" enterkeyhint="search" placeholder="Ex.: vestido, tênis, bolsa" maxlength="80"></div>' +
+      '<ul class="cat-lista" id="' + id + '-lista" role="listbox" aria-label="Categorias" hidden></ul><p class="dica" id="' + id + '-dica" aria-live="polite"></p>';
+    var inp = el.querySelector("input"), lista = el.querySelector("ul"), dica = el.querySelector(".dica");
+    var espera = null, pedido = null, itens = [], ativo = -1;
+    var msg = function (txt) { dica.textContent = txt; };
+    inp.value = t[c.id] || "";
+    if (t.comissoes) dica.innerHTML = textoComissoes(t.comissoes); else msg(c.dica);
+
+    function fechar() { lista.hidden = true; ativo = -1; inp.setAttribute("aria-expanded", "false"); inp.removeAttribute("aria-activedescendant"); }
+    function cancelar() { clearTimeout(espera); if (pedido) pedido.abort(); pedido = new AbortController(); return pedido.signal; }
+    function marcar(i) {
+      ativo = i;
+      Array.prototype.forEach.call(lista.children, function (li, k) { li.setAttribute("aria-selected", String(k === i)); });
+      if (i >= 0) { inp.setAttribute("aria-activedescendant", lista.children[i].id); lista.children[i].scrollIntoView({ block: "nearest" }); }
+    }
+    function mostrarLista(cats) {
+      itens = cats; lista.innerHTML = "";
+      cats.forEach(function (cat, i) {
+        var li = document.createElement("li"), partes = cat.nome.split(" › "), b = document.createElement("b"), sm = document.createElement("small");
+        li.id = id + "-op" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
+        b.textContent = partes.pop(); sm.textContent = partes.join(" › ");
+        li.appendChild(b); if (sm.textContent) li.appendChild(sm);
+        li.addEventListener("mousedown", function (ev) { ev.preventDefault(); }); // não tira o foco do campo antes do clique
+        li.addEventListener("click", function () { escolher(cat); });
+        lista.appendChild(li);
+      });
+      lista.hidden = !cats.length; inp.setAttribute("aria-expanded", String(!!cats.length)); ativo = -1;
+      msg(cats.length ? "Escolha a categoria mais parecida com o seu produto." : "Nenhuma categoria encontrada. Tente outro nome.");
+    }
+    function buscar() {
+      var q = inp.value.trim(), sinal = cancelar();
+      if (q.length < 2) { fechar(); msg(c.dica); return; }
+      msg("Buscando…");
+      pedirMl("?q=" + encodeURIComponent(q), sinal).then(function (j) { if (!sinal.aborted) mostrarLista(j.categorias); })
+        .catch(function () { if (!sinal.aborted) { fechar(); msg("Não deu para buscar agora. Digite a comissão que aparece no seu anúncio."); } });
+    }
+    // outra categoria: a comissão reduzida da anterior deixa de valer
+    function soltar() { if (t.comissoes) { delete t.comissoes; mudou(); } }
+    function escolher(cat) {
+      var sinal = cancelar();
+      fechar(); inp.value = t[c.id] = cat.nome.split(" › ").pop(); soltar();
+      msg("Buscando a comissão…");
+      pedirMl("?categoria=" + encodeURIComponent(cat.id), sinal).then(function (j) {
+        if (sinal.aborted) return;
+        var k = j.categoria;
+        t.comissoes = { classico: k.classico, premium: k.premium };
+        t.comissaoClassico = paraTexto(Math.round(k.classico.normal * 10000) / 100, "pct");
+        t.comissaoPremium = paraTexto(Math.round(k.premium.normal * 10000) / 100, "pct");
+        dica.innerHTML = textoComissoes(t.comissoes);
+        ["comissaoClassico", "comissaoPremium"].forEach(function (f) { var i = $("f-" + f); if (i && el.isConnected) i.value = t[f]; });
+        if (el.isConnected) mudou(); else salvar();
+      }).catch(function () { if (!sinal.aborted) msg("Não deu para trazer a comissão agora. Confira no seu anúncio e digite abaixo."); });
+    }
+    // a comissão digitada à mão vale no lugar da categoria
+    el.esquecer = function () { if (!t.comissoes) return; cancelar(); delete t.comissoes; inp.value = t[c.id] = ""; msg("Usando a comissão que você digitou."); };
+    inp.addEventListener("input", function () { t[c.id] = inp.value; soltar(); cancelar(); espera = setTimeout(buscar, 350); });
+    inp.addEventListener("focus", function () { setTimeout(function () { try { inp.select(); } catch (e) {} }, 0); });
+    inp.addEventListener("blur", fechar);
+    inp.addEventListener("keydown", function (ev) {
+      var aberta = !lista.hidden;
+      if (ev.key === "Escape") fechar();
+      else if (aberta && (ev.key === "ArrowDown" || ev.key === "ArrowUp")) { ev.preventDefault(); marcar((ativo + (ev.key === "ArrowDown" ? 1 : ativo < 0 ? itens.length : itens.length - 1)) % itens.length); }
+      else if (ev.key === "Enter") { ev.preventDefault(); if (aberta) escolher(itens[Math.max(0, ativo)]); else buscar(); }
+    });
   }
 
   /* ---------- formulário ---------- */
@@ -702,11 +823,13 @@
         el.className = "campo" + (c.largo ? " largo" : "");
         el.dataset.campo = c.id;
         if (c.se) el.dataset.se = c.se;
+        if (c.seNao) el.dataset.senao = c.seNao;
         var inputId = "f-" + c.id;
-        if (c.tipo === "simnao") {
+        if (c.tipo === "categoria") campoCategoria(el, c, t);
+        else if (c.tipo === "simnao") {
           el.innerHTML = '<label id="' + inputId + '-rot">' + c.rot + '</label><div class="simnao" role="group" aria-labelledby="' + inputId + '-rot">' +
-            '<button type="button" data-v="1" aria-pressed="' + (!!t[c.id]) + '">Sim</button>' +
-            '<button type="button" data-v="0" aria-pressed="' + (!t[c.id]) + '">Não</button></div>';
+            '<button type="button" data-v="1" aria-pressed="' + (!!t[c.id]) + '">' + (c.sim || "Sim") + '</button>' +
+            '<button type="button" data-v="0" aria-pressed="' + (!t[c.id]) + '">' + (c.nao || "Não") + '</button></div>';
           el.querySelectorAll("button").forEach(function (b) {
             b.addEventListener("click", function () {
               t[c.id] = b.dataset.v === "1";
@@ -716,14 +839,19 @@
           });
         } else {
           var pre = c.tipo === "brl" ? '<span class="pre">R$</span>' : "";
-          var suf = c.tipo === "pct" ? '<span class="suf">%</span>' : "";
+          var suf = c.tipo === "pct" ? '<span class="suf">%</span>' : c.tipo === "g" ? '<span class="suf">g</span>' : "";
           var ph = c.tipo === "brl" ? "0,00" : c.id === "roas" ? "sem Ads" : "0";
           el.innerHTML = '<label for="' + inputId + '">' + c.rot + "</label>" +
             '<div class="caixa">' + pre + '<input id="' + inputId + '" type="text" inputmode="decimal" enterkeyhint="next" placeholder="' + ph + '">' + suf + "</div>" +
             (c.dica ? '<p class="dica">' + c.dica + "</p>" : "");
           var inp = el.querySelector("input");
           inp.value = t[c.id] == null ? "" : t[c.id];
-          inp.addEventListener("input", function () { t[c.id] = inp.value; mudou(); });
+          inp.addEventListener("input", function () {
+            t[c.id] = inp.value;
+            var cat = c.fixo && form.querySelector('[data-campo="categoria"]');
+            if (cat) cat.esquecer();
+            mudou();
+          });
           inp.addEventListener("focus", function () { setTimeout(function () { try { inp.select(); } catch (e) {} }, 0); });
           inp.addEventListener("keydown", function (ev) {
             if (ev.key !== "Enter") return;
@@ -745,7 +873,7 @@
     form.appendChild(acoes);
     $("btn-limpar").addEventListener("click", function () {
       var t2 = {};
-      f.grupos.forEach(function (g) { g.campos.forEach(function (c) { t2[c.id] = c.tipo === "simnao" ? c.ex : (c.id === "qtd" ? "1" : ""); }); });
+      f.grupos.forEach(function (g) { g.campos.forEach(function (c) { t2[c.id] = c.tipo === "simnao" ? c.ex : c.fixo ? paraTexto(c.ex, c.tipo) : (c.id === "qtd" ? "1" : ""); }); });
       estado.textos[id] = t2; montarForm(); calcular(); var p = form.querySelector("input"); if (p) p.focus();
     });
     $("btn-exemplo").addEventListener("click", function () { delete estado.textos[id]; montarForm(); calcular(); });
@@ -754,6 +882,7 @@
   function visibilidade() {
     var t = textosDe(ferramentaId());
     document.querySelectorAll("[data-se]").forEach(function (el) { el.hidden = !t[el.dataset.se]; });
+    document.querySelectorAll("[data-senao]").forEach(function (el) { el.hidden = !!t[el.dataset.senao]; });
   }
 
   var timer = null;
@@ -949,6 +1078,41 @@
     };
   }
 
+  function resMl(v) {
+    var r = C.mlPrecificar(v);
+    if (!r.usandoManual && (r.semCusto || r.semPreco)) {
+      return { rotulo: "Preço sugerido", heroi: 0, base: 0, linhas: [],
+        aviso: r.semPreco ? "Com essas porcentagens não existe preço que feche a conta: comissão, imposto, Ads e margem somam 100% ou mais do preço. Diminua a margem ou os custos em %."
+          : "Coloque o custo do produto para ver o preço." };
+    }
+    var linhas = [
+      linha(r.usandoManual ? "Preço testado" : "Preço de venda", brl(r.preco), "total"),
+      linha("Comissão " + (v.premium ? "Premium" : "Clássico"), "− " + brl(r.comissao), "menos", pct(r.comissaoPct)),
+      linha("Custo de envio", "− " + brl(r.envio), "menos", r.faixaPeso.toLowerCase()),
+      linha("Cai na conta", brl(r.liquido), "total")
+    ];
+    if (r.ads > 0) linhas.push(linha("Mercado Ads", "− " + brl(r.ads), "menos", "preço ÷ ROAS"));
+    linhas.push(
+      linha("Imposto", "− " + brl(r.imposto), "menos", pct(v.imposto)),
+      linha("Custos do produto", "− " + brl(r.custos), "menos"),
+      linha("Lucro líquido", brl(r.lucro), "destaque" + (r.lucro < 0 ? " neg" : "")),
+      linha("Margem líquida", pct(r.margem), "suave")
+    );
+    var chips = [chip("Faixa " + r.faixa), r.atingiu ? chip("Margem atingida", "ok") : chip("Abaixo da margem", "ruim")];
+    var nota = r.usandoManual
+      ? "Sugerido para " + pct(r.margemDesejada, 1) + " de margem: <b>" + (r.sugerido > 0 ? brl(r.sugerido) : "sem preço possível") + "</b>. Abaixo, a conta do preço testado."
+      : "Preço para ter " + pct(r.margemDesejada, 1) + " de margem depois da comissão e do envio.";
+    if (r.comissaoReduzida) nota += " De R$ 150 a R$ 700 essa categoria paga comissão de " + pct(r.comissaoPct) + ".";
+    if (r.melhorAbaixo) nota += " A <b>" + brl(r.melhorAbaixo.preco) + "</b> o envio é mais barato e " + (r.melhorAbaixo.lucro >= 0 ? "o lucro sobe para " + brl(r.melhorAbaixo.lucro) : "o prejuízo cai para " + brl(-r.melhorAbaixo.lucro)) + ".";
+    return {
+      rotulo: r.usandoManual ? "Lucro no preço testado" : "Preço sugerido",
+      heroi: r.usandoManual ? r.lucro : r.sugerido,
+      nota: nota, chips: chips, base: r.preco, linhas: linhas,
+      partes: { produto: r.custos, plataforma: r.comissao + r.envio, imposto: r.imposto, extra: r.ads, lucro: r.lucro },
+      aviso: r.lucro < 0 ? "Nesse preço a venda dá prejuízo de " + brl(-r.lucro) + "." : ""
+    };
+  }
+
   /* comparativo do TikTok */
   function montarComp() {
     if (!estado.comp) estado.comp = COMP_PADRAO.map(function (p) { return paraTexto(p, "brl"); });
@@ -984,7 +1148,17 @@
   /* como a conta é feita */
   function montarRegras() {
     var html;
-    if (estado.plat === "tiktok") {
+    if (estado.plat === "ml") {
+      var cols = C.ML_FAIXAS.map(function (f, i) { return "<th>" + (i === 0 ? "Até R$ 18,99" : f[1] === Infinity ? "R$ 200 ou mais" : "R$ " + f[0] + " a " + String(f[1]).replace(".", ",")) + "</th>"; }).join("");
+      var kg = function (g) { return String(g / 1000).replace(".", ",") + " kg"; };
+      html = '<div class="tabela-rola"><table><thead><tr><th>Peso até</th>' + cols + "</tr></thead><tbody>" +
+        C.ML_ENVIO.filter(function (l) { return l[0] <= 30000; }).map(function (l) { return "<tr><td>" + kg(l[0]) + "</td>" + l.slice(1).map(function (x) { return "<td>" + brl(x) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>" +
+        "<ul><li>É o custo de envio do Full, da Coleta e das Agências para reputação verde, MercadoLíder ou sem reputação. Ele é cobrado em toda venda, mesmo quando o comprador paga o frete. Acima de 30 kg a calculadora também usa a tabela oficial.</li>" +
+        "<li>Abaixo de R$ 19 o envio é no máximo metade do preço.</li>" +
+        "<li>Não entram: Flex, envio próprio, reputação amarela, laranja ou vermelha, livros, supermercado e outras categorias com tabela própria.</li>" +
+        "<li>A comissão da categoria vem do Mercado Livre. Algumas categorias pagam menos de R$ 150 a R$ 700, e a conta já considera isso. Se você digitar a comissão, vale a sua.</li>" +
+        "<li>Preço sugerido = (custos + envio) ÷ (1 − comissão − imposto − Ads − margem), na primeira faixa em que a conta fecha.</li></ul>";
+    } else if (estado.plat === "tiktok") {
       html = "<table><thead><tr><th>Preço</th><th>Comissão</th><th>Envio*</th><th>Taxa fixa</th></tr></thead><tbody>" +
         "<tr><td>Abaixo de R$ 50</td><td>10%</td><td>6%</td><td>R$ 4,00</td></tr>" +
         "<tr><td>R$ 50 ou mais</td><td>6%</td><td>6%</td><td>R$ 6,00</td></tr></tbody></table>" +
@@ -1008,7 +1182,7 @@
 
   function calcular() {
     var id = ferramentaId(), v = valoresDe(id);
-    var res = id === "tiktok" ? resTiktok(v) : id === "shopee-reversa" ? resShopeeReversa(v) : resShopeePreco(v);
+    var res = id === "mercado-livre" ? resMl(v) : id === "tiktok" ? resTiktok(v) : id === "shopee-reversa" ? resShopeeReversa(v) : resShopeePreco(v);
     mostrar(res);
     atualizarCta(id, res);
     if (id === "tiktok") calcularComp();
@@ -1026,7 +1200,8 @@
     document.querySelectorAll("#modos [data-modo]").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.modo === estado.modo)); });
     $("modos").hidden = estado.plat !== "shopee";
     $("comparativo").hidden = estado.plat !== "tiktok";
-    var f = FERRAMENTAS[ferramentaId()], nome = estado.plat === "tiktok" ? "TikTok Shop" : "Shopee";
+    var f = FERRAMENTAS[ferramentaId()], nome = estado.plat === "ml" ? "Mercado Livre" : estado.plat === "tiktok" ? "TikTok Shop" : "Shopee";
+    $("h1-prep").textContent = estado.plat === "shopee" ? "na" : "no";
     $("h1-verbo").textContent = f.verbo;
     var h = $("h1-plat");
     if (h.textContent !== nome && animar) { h.classList.remove("entra"); void h.offsetWidth; h.classList.add("entra"); }
@@ -1035,7 +1210,7 @@
     document.title = TITULOS[ferramentaId()] || ("Calculadora " + nome + " | gutto.");
     try { var alvo = URLS[ferramentaId()]; if (alvo && location.pathname.replace(/\/$/, "") !== alvo) history.replaceState(null, "", alvo + location.search); } catch (e) {}
     var utm = "/?utm_source=calculadora&utm_medium=site&utm_campaign=calculadora&utm_content=";
-    var ferr = ferramentaId().replace("-", "_");
+    var ferr = ferramentaId().replace(/-/g, "_");
     $("rodape-link").href = utm + "rodape_" + ferr;
     $("logo-link").href = utm + "logo_" + ferr;
     moverIndicador();
@@ -1053,7 +1228,8 @@
     });
     b.addEventListener("keydown", function (ev) {
       if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
-      var outro = document.querySelector('.seg [data-plat]:not([data-plat="' + b.dataset.plat + '"])');
+      var abas = Array.prototype.slice.call(document.querySelectorAll(".seg [data-plat]"));
+      var outro = abas[(abas.indexOf(b) + (ev.key === "ArrowRight" ? 1 : abas.length - 1)) % abas.length];
       outro.click(); outro.focus();
     });
   });
