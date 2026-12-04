@@ -9,6 +9,9 @@ const Calc = createRequire(import.meta.url)("./calc.js");
 export const SITE = "https://guttoecom.com.br";
 export const ATUALIZADO = "2026-10-17";
 export const ATUALIZADO_TXT = "outubro de 2026";
+// Mercado Livre: taxas conferidas na Central de Ajuda (tabela de envio e tarifa de venda)
+const ML_ATUALIZADO = "2026-12-04";
+const ML_ATUALIZADO_TXT = "dezembro de 2026";
 
 const autor = { "@type": "Person", name: "Léo Gutemberg", jobTitle: "Fundador da gutto, especialista em marketplaces", worksFor: { "@type": "Organization", name: "gutto", url: SITE } };
 const editora = { "@type": "Organization", name: "gutto", url: SITE, logo: `${SITE}/og/gutto-logo.png` };
@@ -33,6 +36,14 @@ const tiktok = (preco, freteGratis = true) => {
   const taxas = r.comissao + r.envio + r.taxaFixa;
   return { preco, comissao: r.comissao, envio: r.envio, taxaFixa: r.taxaFixa, taxas, cai: preco - taxas };
 };
+
+/** Mercado Livre, anúncio Clássico a 14%, 1 item, sem imposto e custos. */
+const ml = (preco, peso = 300, pctComissao = 0.14) => {
+  const r = Calc.mlPrecificar({ precoManual: preco, peso, comissaoClassico: pctComissao });
+  return { preco, comissao: r.comissao, envio: r.envio, taxas: r.comissao + r.envio, cai: r.liquido };
+};
+const ML599 = ml(59.9), ML599P = ml(59.9, 300, 0.19), ML7899 = ml(78.99), ML79 = ml(79);
+const MLEMP = (() => { let c = 7900; while (ml(c / 100).cai < ML7899.cai) c++; return c / 100; })();
 
 const S799 = shopee(79.9), S80 = shopee(80), S499 = shopee(49.9), S599 = shopee(59.9);
 const EMP80 = empate(79.99, 80), EMP100 = empate(99.99, 100), EMP200 = empate(199.99, 200);
@@ -85,6 +96,22 @@ export const PAGINAS = {
     sub: "Coloque seus custos e a margem que você quer. A calculadora acha o preço com comissão, taxa de envio do frete grátis, taxa fixa, imposto e afiliado do TikTok Shop.",
     migalha: [["Calculadora", "/calculadora"], ["TikTok Shop", "/calculadora/tiktok-shop"]],
   },
+  "mercado-livre": {
+    arquivo: "calculadora/mercado-livre/index.html",
+    url: `${SITE}/calculadora/mercado-livre`,
+    caminho: "/calculadora/mercado-livre",
+    plat: "ml",
+    modo: "preco",
+    atualizado: ML_ATUALIZADO,
+    titulo: "Calculadora Mercado Livre 2026: preço, taxas e frete | gutto.",
+    descricao: "Calculadora de preço do Mercado Livre grátis: comissão do Clássico e do Premium, custo de envio por peso, imposto e Ads. Veja o preço que fecha a sua margem. Sem cadastro.",
+    og: "/og/calculadora-mercado-livre.png",
+    nomeApp: "Calculadora de preço Mercado Livre",
+    verbo: "Quanto cobrar",
+    nomePlat: "Mercado Livre",
+    sub: "Coloque seus custos, o peso e a margem que você quer. A calculadora acha o preço com a comissão do Clássico ou do Premium, o custo de envio, imposto e Ads.",
+    migalha: [["Calculadora", "/calculadora"], ["Mercado Livre", "/calculadora/mercado-livre"]],
+  },
 };
 
 /** Página de conteúdo (sem calculadora): as taxas da Shopee explicadas, com links para as calculadoras. */
@@ -117,6 +144,16 @@ const TABELA_TIKTOK = `
           <tr><td>R$ 50 ou mais</td><td>6%</td><td>6%</td><td>R$ 6</td></tr>
         </tbody>
       </table>`;
+const ML_FX = (i) => { const [de, ate] = Calc.ML_FAIXAS[i]; return i === 0 ? "Até R$ 18,99" : ate === Infinity ? "R$ 200 ou mais" : `R$ ${de} a R$ ${brl(ate).replace(/^R\$\s*/, "")}`; };
+const TABELA_ML = `
+      <div class="tabela-rola"><table>
+        <thead><tr><th>Preço do produto</th><th>Até 0,3 kg</th><th>0,3 a 0,5 kg</th><th>0,5 a 1 kg</th><th>1 a 1,5 kg</th></tr></thead>
+        <tbody>${Calc.ML_FAIXAS.map((_, i) => `
+          <tr><td>${ML_FX(i)}</td>${Calc.ML_ENVIO.slice(0, 4).map((l) => `<td>${brl(l[i + 1])}</td>`).join("")}</tr>`).join("")}
+        </tbody>
+      </table></div>`;
+const ASSINATURA_ML = `
+      <p class="seo-autor">Feita por <b>Léo Gutemberg, pela gutto</b>, assessoria de marketplaces para confecções, de quem já vendeu mais de R$ 20 milhões em marketplaces. Taxas conferidas em <time datetime="${ML_ATUALIZADO}">${ML_ATUALIZADO_TXT}</time> na Central de Ajuda do Mercado Livre: <a href="https://www.mercadolivre.com.br/ajuda/40538" target="_blank" rel="noopener">custo de envio</a> e <a href="https://www.mercadolivre.com.br/ajuda/quanto-custa-vender-um-produto_870" target="_blank" rel="noopener">tarifa de venda</a>.</p>`;
 const ASSINATURA = `
       <p class="seo-autor">Feita por <b>Léo Gutemberg, pela gutto</b>, assessoria de marketplaces para confecções. As contas são as mesmas das planilhas que usamos com nossos clientes, de quem já vendeu mais de R$ 20 milhões em marketplaces. Taxas conferidas em <time datetime="${ATUALIZADO}">${ATUALIZADO_TXT}</time>.</p>`;
 const TODOS_LINKS = [...Object.values(PAGINAS).map((p) => [p.caminho, p.nomeApp]), [TAXAS.caminho, "Taxas da Shopee 2026"]];
@@ -181,7 +218,35 @@ const P = {
   ],
 };
 
+const PML = {
+  quanto: [
+    "Quanto o Mercado Livre cobra por venda?",
+    `Duas cobranças: a comissão (de 10% a 14% no Clássico e de 15% a 19% no Premium, conforme a categoria) e o custo de envio, que depende do peso e do preço. Uma peça de R$ 59,90 com até 300 g, no Clássico a 14%, paga ${brl(ML599.comissao)} de comissão e ${brl(ML599.envio)} de envio: caem <b>${brl(ML599.cai)}</b> na conta, antes do imposto e dos seus custos.`,
+  ],
+  degrau: [
+    "Vale a pena vender por R$ 79 em vez de R$ 78,99 no Mercado Livre?",
+    `Não. A partir de R$ 79 o frete grátis rápido é por sua conta e o custo de envio sobe. Com até 300 g no Clássico a 14%, a R$ 78,99 caem <b>${brl(ML7899.cai)}</b> e a R$ 79 caem <b>${brl(ML79.cai)}</b>. Você só volta a receber o mesmo a partir de <b>${brl(MLEMP)}</b>.`,
+  ],
+  premium: [
+    "Clássico ou Premium: qual compensa?",
+    `O Premium custa 5 pontos a mais de comissão e oferece parcelamento em até 12x sem juros para o comprador. Em R$ 59,90, com 14% no Clássico e 19% no Premium, são ${brl(ML599P.comissao - ML599.comissao)} a menos por venda. Compensa quando o parcelamento traz vendas a mais que paguem essa diferença, o que costuma pesar mais em produto caro.`,
+  ],
+  comissao: [
+    "Como descobrir a comissão da minha categoria no Mercado Livre?",
+    "Digite o produto no campo “Categoria do produto” e escolha a categoria: a calculadora traz a comissão do Clássico e do Premium. Categorias selecionadas pagam menos entre R$ 150 e R$ 700, e a conta já considera isso. Sem escolher a categoria, ela usa 14% e 19%, os maiores percentuais de cada tipo. Você também pode digitar a comissão que aparece no seu anúncio.",
+  ],
+  peso: [
+    "Que peso eu coloco?",
+    "O do produto já embalado. O Mercado Livre compara o peso da balança com o peso volumétrico (altura × largura × profundidade em centímetros ÷ 6.000, em quilos) e cobra pelo maior. Uma caixa de 30 × 20 × 10 cm conta como 1 kg, mesmo que pese 400 g.",
+  ],
+  flex: [
+    "A calculadora serve para o Flex?",
+    "Ainda não. Ela usa a tabela de envio do Full, da Coleta e das Agências, para reputação verde, MercadoLíder ou sem reputação. No Flex a cobrança é diferente e você paga a entrega. Com reputação amarela, laranja ou vermelha o custo de envio é maior.",
+  ],
+};
+
 export const FAQ = {
+  "mercado-livre": [PML.quanto, PML.degrau, PML.premium, PML.comissao, PML.peso, PML.flex, P.imposto],
   "shopee-preco": [P.armadilha80, P.taxaFixaPorItem, P.imposto, P.ads, P.afiliado, P.margemBoa],
   "shopee-reversa": [P.quantoDesconta, P.porqueMenor, P.armadilha80, P.precoMinimo, P.taxaFixaPorItem, P.imposto],
   tiktok: [P.tiktokQuanto, P.tiktokFrete, P.tiktok50, P.tiktokAfiliado, P.imposto],
@@ -202,6 +267,15 @@ const faqLd = (id) => ({
 });
 
 export const CONTEUDO = {
+  "mercado-livre": `
+    <section class="seo" aria-labelledby="seo-tit">
+      <h2 id="seo-tit">Taxas do Mercado Livre e como calcular o preço</h2>
+      <p>De cada venda o Mercado Livre desconta a <b>comissão</b> (de <b>10% a 14%</b> no Clássico e de <b>15% a 19%</b> no Premium, conforme a categoria) e o <b>custo de envio</b>, que depende do peso e da faixa de preço. O envio é cobrado em toda venda, mesmo quando o comprador paga o frete.</p>
+      <p>A conta é: <b>preço = (custos + envio) ÷ (1 − comissão − imposto − Ads − margem desejada)</b>. Como o envio muda com o preço, a calculadora testa cada faixa e escolhe a primeira que fecha a sua margem.</p>
+      <h3>Custo de envio do Mercado Livre (${ML_ATUALIZADO_TXT})</h3>${TABELA_ML}
+      <p>Full, Coleta e Agências, com reputação verde, MercadoLíder ou sem reputação. Abaixo de R$ 19 o envio é no máximo metade do preço. Os outros pesos estão em “Como a conta é feita”.</p>${faqHtml("mercado-livre")}${ASSINATURA_ML}
+      ${LINKS("/calculadora/mercado-livre")}
+    </section>`,
   "shopee-preco": `
     <section class="seo" aria-labelledby="seo-tit">
       <h2 id="seo-tit">Como calcular o preço de venda na Shopee</h2>
@@ -327,7 +401,7 @@ export function cabecalho(id) {
         inLanguage: "pt-BR",
         isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: "BRL" },
-        dateModified: ATUALIZADO,
+        dateModified: p.atualizado ?? ATUALIZADO,
         author: autor,
         publisher: editora,
       },

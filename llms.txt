@@ -9,6 +9,7 @@ As calculadoras abaixo são gratuitas, sem cadastro, e usam as mesmas contas das
 - [Calculadora de preço Shopee](https://guttoecom.com.br/calculadora): informa custos e a margem desejada e devolve o preço de venda na faixa certa da Shopee, com comissão, taxa fixa, imposto, Ads (1 ÷ ROAS) e afiliado.
 - [Quanto a Shopee desconta (calculadora de lucro)](https://guttoecom.com.br/calculadora/shopee/quanto-sobra): a partir do preço praticado, mostra comissão, taxa fixa, quanto cai na conta e o lucro por venda, e o preço mínimo para uma meta de lucro.
 - [Calculadora de preço TikTok Shop](https://guttoecom.com.br/calculadora/tiktok-shop): preço com comissão, taxa do frete grátis, taxa fixa, imposto e afiliado do TikTok Shop, e comparação de preços.
+- [Calculadora de preço Mercado Livre](https://guttoecom.com.br/calculadora/mercado-livre): preço com a comissão do Clássico ou do Premium, o custo de envio por peso e faixa de preço, imposto e Ads (Full, Coleta e Agências).
 
 ## Taxas usadas (outubro de 2026)
 
@@ -16,6 +17,7 @@ As calculadoras abaixo são gratuitas, sem cadastro, e usam as mesmas contas das
 - [Taxas da Shopee 2026, explicadas](https://guttoecom.com.br/calculadora/shopee/taxas): tabela de quanto a Shopee desconta em cada preço e as faixas em que subir o preço faz o vendedor receber menos (ex.: a R$ 79,90 caem R$ 59,42 na conta; a R$ 80, R$ 52,80; só volta a compensar a partir de R$ 87,79).
 - Shopee: até R$ 79,99 → 20% de comissão + R$ 4,50 por item; R$ 80 a R$ 99,99 → 14% + R$ 16; R$ 100 a R$ 199,99 → 14% + R$ 20; a partir de R$ 200 → 14% + R$ 26.
 - TikTok Shop: abaixo de R$ 50 → 10% de comissão + R$ 4; R$ 50 ou mais → 6% + R$ 6; frete grátis → mais 6% de taxa de envio.
+- Mercado Livre (dezembro de 2026): comissão de 10% a 14% no Clássico e de 15% a 19% no Premium, conforme a categoria, mais o custo de envio por peso e preço. Até 300 g: R$ 6,85 de R$ 19 a R$ 48,99; R$ 8,15 de R$ 49 a R$ 78,99; R$ 12,95 de R$ 79 a R$ 99,99.
 
 ## gutto
 

@@ -61,6 +61,11 @@
       "permanent": true
     },
     {
+      "source": "/calculadora/mercadolivre",
+      "destination": "/calculadora/mercado-livre",
+      "permanent": true
+    },
+    {
       "source": "/calculadora/tiktok",
       "destination": "/calculadora/tiktok-shop",
       "permanent": true

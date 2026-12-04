@@ -100,3 +100,57 @@ test("Shopee Reversa: o preço mínimo sempre bate a meta e um centavo a menos n
   }
   assert.equal(C.shopeeReversa({ preco: 50, qtd: 0, custo: 10 }).minimo, null);
 });
+
+test("Mercado Livre: custo de envio da tabela oficial (dez/2026)", () => {
+  assert.equal(C.mlEnvio(59.9, 300), 8.15);
+  assert.equal(C.mlEnvio(59.9, 301), 8.25);
+  assert.equal(C.mlEnvio(78.99, 1000), 8.45);
+  assert.equal(C.mlEnvio(79, 1000), 14.45);
+  assert.equal(C.mlEnvio(150, 2500), 24.35);
+  assert.equal(C.mlEnvio(1000, 200000), 262.85);
+  assert.equal(C.mlEnvio(10, 300), 5); // no máximo metade do preço
+  assert.equal(C.mlEnvio(18, 300), 5.65);
+  assert.equal(C.ML_ENVIO.length, 30);
+  for (const l of C.ML_ENVIO) {
+    assert.equal(l.length, 9);
+    for (let i = 2; i < 9; i++) assert.ok(l[i] > l[i - 1]); // preço maior, envio maior
+  }
+  for (let k = 1; k < 30; k++) for (let i = 0; i < 9; i++) assert.ok(C.ML_ENVIO[k][i] >= C.ML_ENVIO[k - 1][i]); // peso maior, envio igual ou maior
+});
+
+test("Mercado Livre: exemplo da página (31,50 de custos, 5% de imposto, 15% de margem)", () => {
+  const e = { custo: 30, embalagem: 0.5, outros: 1, comissaoClassico: 0.14, comissaoPremium: 0.19, peso: 300, imposto: 0.05, margem: 0.15 };
+  perto(C.mlPrecificar(e).sugerido, 60.08); // (31,50 + 8,15) / 0,66
+  perto(C.mlPrecificar({ ...e, premium: true }).sugerido, 65); // (31,50 + 8,15) / 0,61
+  const t = C.mlPrecificar({ ...e, precoManual: 79.9 });
+  perto(t.envio, 12.95);
+  perto(t.liquido, 79.9 - 11.186 - 12.95);
+  assert.equal(t.melhorAbaixo.preco, 78.99); // logo acima de R$ 79 sobra menos
+  assert.equal(C.mlPrecificar({ ...e, margem: 0.9 }).semPreco, true);
+  assert.equal(C.mlPrecificar({ ...e, custo: 0, embalagem: 0, outros: 0 }).semCusto, true);
+});
+
+test("Mercado Livre: o preço sugerido é o menor que bate a margem", () => {
+  for (const peso of [200, 900, 6500]) for (const margem of [0, 0.15, 0.3]) for (const roas of [0, 10]) for (let custo = 1; custo <= 160; custo += 1.5) {
+    const e = { custo, peso, margem, roas, imposto: 0.06, comissaoClassico: 0.12 };
+    const { sugerido } = C.mlPrecificar(e);
+    const ok = (p) => C.mlPrecificar({ ...e, precoManual: p }).atingiu;
+    assert.ok(sugerido > 0 && ok(sugerido), JSON.stringify({ ...e, sugerido }));
+    for (let c = Math.round(sugerido * 100) - 1; c > 0; c -= 7) assert.ok(!ok(c / 100), JSON.stringify({ ...e, sugerido, menor: c / 100 }));
+  }
+});
+
+test("Mercado Livre: comissão reduzida da categoria de R$ 150 a R$ 700", () => {
+  const e = { custo: 90, imposto: 0.05, margem: 0.15, peso: 300, comissaoClassico: 0.14, comissaoPremium: 0.19, comissaoClassicoReduzida: 0.12, comissaoPremiumReduzida: 0.16 };
+  const em = (p, x) => C.mlPrecificar({ ...e, ...x, precoManual: p }).comissaoPct;
+  assert.deepEqual([em(149.99), em(150), em(700), em(700.01)], [0.14, 0.12, 0.12, 0.14]);
+  assert.equal(em(200, { premium: true }), 0.16);
+  assert.equal(C.mlPrecificar({ ...e, comissaoClassicoReduzida: undefined, precoManual: 200 }).comissaoPct, 0.14);
+  // o sugerido continua sendo o menor preço que bate a margem, também perto de 150 e de 700
+  for (const custo of [70, 80, 85, 88, 90, 95, 120, 300, 420, 440, 445, 450, 460, 600]) {
+    const { sugerido } = C.mlPrecificar({ ...e, custo });
+    const ok = (p) => C.mlPrecificar({ ...e, custo, precoManual: p }).atingiu;
+    assert.ok(sugerido > 0 && ok(sugerido), String(custo));
+    for (let c = Math.round(sugerido * 100) - 1; c > 0; c -= 3) assert.ok(!ok(c / 100), custo + ": " + c / 100);
+  }
+});

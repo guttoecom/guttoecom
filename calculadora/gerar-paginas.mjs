@@ -22,6 +22,7 @@ function pagina(id) {
   h = trocarBloco(h, "<!-- CONTEUDO:INICIO -->", "<!-- CONTEUDO:FIM -->", `<!-- CONTEUDO:INICIO -->${CONTEUDO[id]}\n  <!-- CONTEUDO:FIM -->`);
   // título grande e texto de abertura já certos no HTML (antes do JavaScript)
   h = h.replace(/<span id="h1-verbo">[^<]*<\/span>/, `<span id="h1-verbo">${p.verbo}</span>`);
+  h = h.replace(/<span id="h1-prep">[^<]*<\/span>/, `<span id="h1-prep">${p.plat === "shopee" ? "na" : "no"}</span>`);
   h = h.replace(/<span class="troca" id="h1-plat">[^<]*<\/span>/, `<span class="troca" id="h1-plat">${p.nomePlat}</span>`);
   h = h.replace(/(<p class="sub sobe d2" id="sub">)[^<]*(<\/p>)/, `$1${p.sub}$2`);
   return h;
