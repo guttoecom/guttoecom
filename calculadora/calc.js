@@ -197,10 +197,25 @@
   ];
   const mlFaixa = (p) => { const i = ML_FAIXAS.findIndex(([, ate]) => p <= ate + 1e-9); return i < 0 ? ML_FAIXAS.length - 1 : i; };
   const mlLinha = (gramas) => ML_ENVIO.find(([ate]) => n(gramas) <= ate);
-  /** Custo de envio de uma venda. Abaixo de R$ 19 é no máximo metade do preço. */
-  function mlEnvio(preco, gramas) {
-    const i = mlFaixa(preco), valor = mlLinha(gramas)[i + 1];
-    return i === 0 ? Math.min(valor, preco / 2) : valor;
+  // Frete grátis rápido é obrigatório a partir de R$ 79. Abaixo disso é opcional e custa o mesmo que de R$ 79 a R$ 99,99.
+  const ML_RAPIDO = 3;
+  const mlColuna = (i, rapido) => (rapido ? Math.max(i, ML_RAPIDO) : i);
+  /** Peso volumétrico em gramas: altura × largura × comprimento (cm) ÷ 6.000 kg. Sem as três medidas, zero. */
+  const mlPesoVolume = (a, l, c) => (n(a) > 0 && n(l) > 0 && n(c) > 0 ? Math.round((n(a) * n(l) * n(c) / 6) * 1000) / 1000 : 0);
+  // ML_ENVIO é a tabela da reputação verde, MercadoLíder ou sem reputação, já com desconto: 30% abaixo de R$ 79 e 50% a partir daí.
+  // Amarela: 20% e 40%. Laranja e vermelha: sem desconto. Confere célula a célula (calc.test.cjs) com as tabelas oficiais de 04/12/2026:
+  // https://www.mercadolivre.com.br/ajuda/40545 e https://www.mercadolivre.com.br/ajuda/40547
+  const ML_DESCONTO = { verde: [0.3, 0.5], amarela: [0.2, 0.4], vermelha: [0, 0] };
+  /** Custo da tabela oficial para o peso, a faixa de preço (índice de ML_FAIXAS) e a reputação. */
+  function mlTarifa(gramas, i, rapido, reputacao) {
+    const col = mlColuna(i, rapido), verde = mlLinha(gramas)[col + 1], k = col < ML_RAPIDO ? 0 : 1;
+    const d = ML_DESCONTO[reputacao] || ML_DESCONTO.verde;
+    return Math.round((verde * (1 - d[k]) / (1 - ML_DESCONTO.verde[k])) * 100 + 1e-6) / 100;
+  }
+  /** Custo de envio de uma venda. Abaixo de R$ 19 é no máximo metade do preço (menos no frete grátis rápido). */
+  function mlEnvio(preco, gramas, rapido, reputacao) {
+    const i = mlFaixa(preco), valor = mlTarifa(gramas, i, rapido, reputacao);
+    return i === 0 && !rapido ? Math.min(valor, preco / 2) : valor;
   }
   const mlTextoPeso = (gramas) => {
     const i = ML_ENVIO.indexOf(mlLinha(gramas)), kg = (g) => String(g / 1000).replace(".", ",");
@@ -217,11 +232,11 @@
   function mlSugerido(c, margem) {
     const custos = c.custos;
     for (let i = 0; i < ML_TRECHOS.length; i++) {
-      const [de, ate] = ML_TRECHOS[i], envio = mlLinha(c.peso)[Math.min(i, ML_FAIXAS.length - 1) + 1];
+      const [de, ate] = ML_TRECHOS[i], envio = mlTarifa(c.peso, Math.min(i, ML_FAIXAS.length - 1), c.rapido, c.reputacao);
       const sobra = 1 - mlComissao(de, c) - c.imposto - (c.roas > 0 ? 1 / c.roas : 0) - margem;
       if (!(sobra > 0)) continue;
       let exato = (custos + envio) / sobra;
-      if (i === 0 && sobra > 0.5) { // envio limitado à metade do preço
+      if (i === 0 && !c.rapido && sobra > 0.5) { // envio limitado à metade do preço
         const comTeto = custos / (sobra - 0.5);
         if (comTeto <= 2 * envio) exato = comTeto;
       }
@@ -232,7 +247,7 @@
   }
 
   function mlResultado(preco, c) {
-    const comissaoPct = mlComissao(preco, c), comissao = preco * comissaoPct, envio = mlEnvio(preco, c.peso), imposto = preco * c.imposto;
+    const comissaoPct = mlComissao(preco, c), comissao = preco * comissaoPct, envio = mlEnvio(preco, c.peso, c.rapido, c.reputacao), imposto = preco * c.imposto;
     const ads = c.roas > 0 ? preco / c.roas : 0;
     const liquido = preco - comissao - envio; // o que cai na conta
     const lucro = liquido - imposto - ads - c.custos;
@@ -241,11 +256,15 @@
 
   /**
    * Precificador do Mercado Livre: preço sugerido pela margem e o resultado do preço usado (testado ou sugerido).
+   * peso em gramas; altura, largura e comprimento em cm (opcionais): vale o maior entre o peso e o peso volumétrico.
+   * reputacao: "verde" (padrão; também MercadoLíder e sem reputação), "amarela" ou "vermelha" (também laranja).
+   * freteRapido: oferece frete grátis rápido também abaixo de R$ 79.
    * comissaoClassicoReduzida / comissaoPremiumReduzida (opcionais): a comissão da categoria de R$ 150 a R$ 700.
    */
   function mlPrecificar(e) {
+    const pesoVolume = mlPesoVolume(e.altura, e.largura, e.comprimento);
     const c = {
-      custos: n(e.custo) + n(e.embalagem) + n(e.outros), peso: n(e.peso), imposto: n(e.imposto), roas: n(e.roas),
+      custos: n(e.custo) + n(e.embalagem) + n(e.outros), peso: Math.max(n(e.peso), pesoVolume), rapido: !!e.freteRapido, reputacao: e.reputacao, imposto: n(e.imposto), roas: n(e.roas),
       comissaoNormal: e.premium ? n(e.comissaoPremium) : n(e.comissaoClassico),
     };
     const reduzida = e.premium ? e.comissaoPremiumReduzida : e.comissaoClassicoReduzida;
@@ -265,11 +284,13 @@
       ...r, custos: c.custos, sugerido, semCusto: !(c.custos > 0), semPreco: c.custos > 0 && !(sugerido > 0),
       comissaoReduzida: r.comissaoPct !== c.comissaoNormal, usandoManual: manual > 0,
       margemDesejada, atingiu: r.margem >= margemDesejada - 1e-9, melhorAbaixo, faixaPeso: mlTextoPeso(c.peso),
+      envioCheio: mlEnvio(preco, c.peso, c.rapido, "vermelha"), envioVerde: mlEnvio(preco, c.peso, c.rapido, "verde"),
+      pesoVolume, peloVolume: pesoVolume > n(e.peso), rapidoOpcional: c.rapido && i < ML_RAPIDO,
       faixa: i === 0 ? "Até R$ 18,99" : i === ML_FAIXAS.length - 1 ? "R$ 200 ou mais" : "R$ " + ML_FAIXAS[i][0] + " a R$ " + String(ML_FAIXAS[i][1]).replace(".", ","),
     };
   }
 
-  const api = { shopeePrecificar, shopeeReversa, tiktokPrecificar, tiktokComparar, shopeeFaixa, TIKTOK, mlPrecificar, mlEnvio, ML_FAIXAS, ML_ENVIO };
+  const api = { shopeePrecificar, shopeeReversa, tiktokPrecificar, tiktokComparar, shopeeFaixa, TIKTOK, mlPrecificar, mlEnvio, mlTarifa, ML_FAIXAS, ML_ENVIO };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else raiz.Calc = api;
 })(typeof window !== "undefined" ? window : globalThis);

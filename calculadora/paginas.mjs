@@ -237,16 +237,20 @@ const PML = {
   ],
   peso: [
     "Que peso eu coloco?",
-    "O do produto já embalado. O Mercado Livre compara o peso da balança com o peso volumétrico (altura × largura × profundidade em centímetros ÷ 6.000, em quilos) e cobra pelo maior. Uma caixa de 30 × 20 × 10 cm conta como 1 kg, mesmo que pese 400 g.",
+    "O do produto já embalado. O Mercado Livre compara o peso da balança com o peso volumétrico (altura × largura × profundidade em centímetros ÷ 6.000, em quilos) e cobra pelo maior. Uma caixa de 30 × 20 × 10 cm conta como 1 kg, mesmo que pese 400 g. Preencha a altura, a largura e o comprimento da embalagem e a calculadora faz essa conta.",
+  ],
+  reputacao: [
+    "A reputação muda o frete no Mercado Livre?",
+    `Muda. A partir de R$ 79, a reputação verde e o MercadoLíder têm 50% de desconto no custo de envio, a amarela tem 40% e a laranja e a vermelha pagam o valor cheio. Um produto de R$ 100 com até 300 g paga ${brl(Calc.mlEnvio(100, 300))} na verde, ${brl(Calc.mlEnvio(100, 300, false, "amarela"))} na amarela e ${brl(Calc.mlEnvio(100, 300, false, "vermelha"))} na laranja ou vermelha. Abaixo de R$ 79 o desconto é menor. Quem ainda não tem reputação paga como verde.`,
   ],
   flex: [
     "A calculadora serve para o Flex?",
-    "Ainda não. Ela usa a tabela de envio do Full, da Coleta e das Agências, para reputação verde, MercadoLíder ou sem reputação. No Flex a cobrança é diferente e você paga a entrega. Com reputação amarela, laranja ou vermelha o custo de envio é maior.",
+    "Ainda não. Ela usa a tabela de envio do Full, da Coleta e das Agências. No Flex a cobrança é diferente e você paga a entrega.",
   ],
 };
 
 export const FAQ = {
-  "mercado-livre": [PML.quanto, PML.degrau, PML.premium, PML.comissao, PML.peso, PML.flex, P.imposto],
+  "mercado-livre": [PML.quanto, PML.degrau, PML.premium, PML.comissao, PML.peso, PML.reputacao, PML.flex, P.imposto],
   "shopee-preco": [P.armadilha80, P.taxaFixaPorItem, P.imposto, P.ads, P.afiliado, P.margemBoa],
   "shopee-reversa": [P.quantoDesconta, P.porqueMenor, P.armadilha80, P.precoMinimo, P.taxaFixaPorItem, P.imposto],
   tiktok: [P.tiktokQuanto, P.tiktokFrete, P.tiktok50, P.tiktokAfiliado, P.imposto],
