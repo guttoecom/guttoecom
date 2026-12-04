@@ -118,7 +118,7 @@ const TABELA_TIKTOK = `
         </tbody>
       </table>`;
 const ASSINATURA = `
-      <p class="seo-autor">Feita por <b>Léo Gutemberg, pela gutto</b>, assessoria de marketplaces para confecções. As contas são as mesmas das planilhas que usamos com nossos clientes, de quem já vendeu mais de R$ 10 milhões em marketplaces. Taxas conferidas em <time datetime="${ATUALIZADO}">${ATUALIZADO_TXT}</time>.</p>`;
+      <p class="seo-autor">Feita por <b>Léo Gutemberg, pela gutto</b>, assessoria de marketplaces para confecções. As contas são as mesmas das planilhas que usamos com nossos clientes, de quem já vendeu mais de R$ 20 milhões em marketplaces. Taxas conferidas em <time datetime="${ATUALIZADO}">${ATUALIZADO_TXT}</time>.</p>`;
 const TODOS_LINKS = [...Object.values(PAGINAS).map((p) => [p.caminho, p.nomeApp]), [TAXAS.caminho, "Taxas da Shopee 2026"]];
 const LINKS = (atual) =>
   `<p class="seo-links">Veja também: ${TODOS_LINKS.filter(([c]) => c !== atual)
@@ -161,7 +161,7 @@ const P = {
   ],
   precoMinimo: [
     "Como saber o preço mínimo para não ter prejuízo?",
-    "Coloque o preço, o custo do produto, a embalagem e o imposto, e preencha a meta de lucro por pedido (0 para só não ter prejuízo). A calculadora mostra o preço mínimo para bater a meta, dentro da mesma faixa de taxas do preço que você colocou.",
+    "Coloque o preço, o custo do produto, a embalagem e o imposto, e preencha a meta de lucro por pedido (0 para só não ter prejuízo). A calculadora mostra o preço mínimo para bater a meta, já com a comissão e a taxa fixa da faixa em que esse preço cai.",
   ],
   tiktokQuanto: [
     "Quanto o TikTok Shop cobra por venda?",

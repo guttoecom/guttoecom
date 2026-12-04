@@ -78,3 +78,25 @@ test("TikTok: sem frete grátis não cobra os 6% de envio; abaixo de R$ 50 usa 1
   assert.equal(r.envio, 0);
   perto(r.lucroTotal, r.lucro * 3);
 });
+
+test("Shopee Reversa: preço mínimo usa a taxa da faixa em que ele cai", () => {
+  const e = { qtd: 1, custo: 40, imposto: 0.05 };
+  // (40 + 20 + 4,50) / 0,75 = 86,00 sai da 1ª faixa → (40 + 20 + 16) / 0,81 = 93,83
+  const r = C.shopeeReversa({ ...e, preco: 79, meta: 20 });
+  perto(r.minimo, 93.83);
+  assert.equal(r.minimoAcima, null);
+  // a R$ 85 a taxa maior come o lucro: ou baixa para 79,34 ou sobe para (40 + 15 + 16) / 0,81 = 87,66
+  const s = C.shopeeReversa({ ...e, preco: 85, meta: 15 });
+  perto(s.minimo, 79.34);
+  perto(s.minimoAcima, 87.66);
+});
+
+test("Shopee Reversa: o preço mínimo sempre bate a meta e um centavo a menos não bate", () => {
+  for (const qtd of [1, 3]) for (const imposto of [0, 0.06]) for (const meta of [0, 10, 25]) for (let custo = 1; custo <= 250; custo++) {
+    const e = { qtd, imposto, meta, custo, embalagem: 0.5, outros: 1 };
+    const { minimo } = C.shopeeReversa({ ...e, preco: 50 });
+    assert.ok(C.shopeeReversa({ ...e, preco: minimo }).bateuMeta, JSON.stringify({ ...e, minimo }));
+    assert.ok(!C.shopeeReversa({ ...e, preco: Math.round(minimo * 100 - 1) / 100 }).bateuMeta, JSON.stringify({ ...e, minimo }));
+  }
+  assert.equal(C.shopeeReversa({ preco: 50, qtd: 0, custo: 10 }).minimo, null);
+});

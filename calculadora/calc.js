@@ -51,6 +51,23 @@
     };
   }
 
+  // Faixas de preço da Shopee: [menor preço, maior preço]
+  const SHOPEE_FAIXAS = [[0, 79.99], [80, 99.99], [100, 199.99], [200, Infinity]];
+
+  /** Menor preço (em centavos cheios, a partir de `piso`) que paga os custos e a meta com a taxa da faixa em que ele cai. */
+  function shopeeMinimo(fixos, qtd, imposto, piso) {
+    if (!(qtd > 0)) return null;
+    for (const [de, ate] of SHOPEE_FAIXAS) {
+      if (ate < piso) continue;
+      const den = qtd * (1 - shopeeComissao(de) - imposto);
+      if (den <= 0) continue;
+      const exato = (fixos + shopeeTaxaFixa(de) * qtd) / den;
+      const p = Math.max(de, piso, Math.ceil(exato * 100 - 1e-6) / 100);
+      if (p <= ate) return p;
+    }
+    return null;
+  }
+
   /** Calculadora reversa: quanto sobra de um preço de venda (por pedido com N itens). */
   function shopeeReversa(e) {
     const preco = n(e.preco), qtd = n(e.qtd), imposto = n(e.imposto);
@@ -66,14 +83,17 @@
     const liquido = bruto - comissao - taxaFixa - impostoR - embalagemTotal; // E13
     const lucro = bruto - total; // E14
     const margem = bruto === 0 ? 0 : lucro / bruto; // E15
-    // B13: preço mínimo para a meta, na mesma faixa do preço informado.
-    const den = qtd * (1 - comissaoPct - imposto);
-    const minimo = den === 0 ? null : (meta + shopeeTaxaFixa(preco) * qtd + embalagem * qtd + custo * qtd + outros) / den;
+    // Preço mínimo para a meta, com a taxa da faixa em que ele cai (a planilha, B13, usava sempre a faixa do preço informado).
+    const fixos = meta + (embalagem + custo) * qtd + outros;
+    const minimo = shopeeMinimo(fixos, qtd, imposto, 0);
+    const bateuMeta = lucro >= meta - 1e-9;
+    // Preço já acima do mínimo, mas numa faixa de taxa maior que come o lucro: de quanto para cima volta a bater a meta.
+    const minimoAcima = !bateuMeta && minimo !== null && preco > minimo ? shopeeMinimo(fixos, qtd, imposto, preco) : null;
     const pct = (v) => (bruto === 0 ? 0 : v / bruto);
     return {
       bruto, faixa: shopeeFaixa(preco), comissaoPct, comissao, taxaFixa, imposto: impostoR,
-      embalagem: embalagemTotal, custo: custoTotal, outros, total, liquido, lucro, margem, minimo,
-      bateuMeta: lucro >= meta, meta, pct,
+      embalagem: embalagemTotal, custo: custoTotal, outros, total, liquido, lucro, margem, minimo, minimoAcima,
+      bateuMeta, meta, pct,
     };
   }
 
