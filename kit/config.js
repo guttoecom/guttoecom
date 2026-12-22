@@ -3,8 +3,8 @@
 window.KIT_CONFIG = {
   // Supabase do sistema gutto (gutto-app): URL + chave pública. A tabela leads_kit só aceita INSERT de quem
   // não está logado; os leads aparecem no CRM (Leads → Lista do kit).
-  supabaseUrl: 'https://aedxvttmnjheussswyht.supabase.co',
-  supabaseAnonKey: 'sb_publishable_-yM9bTw9C5-YFUUrIX5wWQ__yRSxR_M',
+  supabaseUrl: 'https://ouiilltfovmidvwlcgvr.supabase.co',
+  supabaseAnonKey: 'sb_publishable_d4BZYeuujsFgjBLane5ODQ_-BuGt1Qp',
 
   // Para onde a pessoa vai depois de enviar o formulário.
   destino: 'https://guttoecom.com.br/calculadora?utm_source=kit&utm_medium=formulario&utm_campaign=calculadora_fabricante',

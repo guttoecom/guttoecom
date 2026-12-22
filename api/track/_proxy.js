@@ -1,6 +1,6 @@
 // Proxy first-party do tracking do site da gutto (projeto gutto_site): o domínio guttoecom.com.br recebe a chamada, acrescenta IP, país, estado e cidade
 // do visitante (cabeçalhos da Vercel) e repassa para a Edge Function trk do Supabase, devolvendo os cookies.
-const DESTINO = "https://aedxvttmnjheussswyht.supabase.co/functions/v1/trk";
+const DESTINO = "https://ouiilltfovmidvwlcgvr.supabase.co/functions/v1/trk";
 
 export async function repassar(request, rota) {
   const h = request.headers;

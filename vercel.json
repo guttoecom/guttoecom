@@ -90,7 +90,7 @@
     },
     {
       "source": "/e/:k",
-      "destination": "https://aedxvttmnjheussswyht.supabase.co/functions/v1/crm-rastreio/:k"
+      "destination": "https://ouiilltfovmidvwlcgvr.supabase.co/functions/v1/crm-rastreio/:k"
     },
     {
       "source": "/app",
