@@ -74,19 +74,19 @@
   "rewrites": [
     {
       "source": "/e/l/:t",
-      "destination": "https://guttoapp.vercel.app/app/api/email/l/:t"
+      "destination": "https://app.guttoecom.com.br/app/api/email/l/:t"
     },
     {
       "source": "/e/d/:t",
-      "destination": "https://guttoapp.vercel.app/app/api/email/d/:t"
+      "destination": "https://app.guttoecom.com.br/app/api/email/d/:t"
     },
     {
       "source": "/e/p/:t",
-      "destination": "https://guttoapp.vercel.app/app/api/email/p/:t"
+      "destination": "https://app.guttoecom.com.br/app/api/email/p/:t"
     },
     {
       "source": "/e/k/:t",
-      "destination": "https://guttoapp.vercel.app/app/api/email/k/:t"
+      "destination": "https://app.guttoecom.com.br/app/api/email/k/:t"
     },
     {
       "source": "/e/:k",
@@ -94,11 +94,11 @@
     },
     {
       "source": "/app",
-      "destination": "https://guttoapp.vercel.app/app"
+      "destination": "https://app.guttoecom.com.br/app"
     },
     {
       "source": "/app/:path*",
-      "destination": "https://guttoapp.vercel.app/app/:path*"
+      "destination": "https://app.guttoecom.com.br/app/:path*"
     }
   ]
 }
