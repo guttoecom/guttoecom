@@ -1,0 +1,1 @@
+{ "name": "guttoecom-rastreio", "private": true, "type": "module", "dependencies": { "maxmind": "^5.0.0" } }

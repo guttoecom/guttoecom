@@ -1,0 +1,105 @@
+# Site guttoecom.com.br dentro do contêiner. O HTTPS é do Caddy do Finance, que repassa para cá.
+# As regras espelham o vercel.json: ao mudar lá, mudar aqui (e rodar o comparar.mjs).
+{
+	admin off
+	auto_https off
+	servers {
+		# O IP do visitante vem do Caddy da frente, pela rede interna.
+		trusted_proxies static private_ranges
+		trusted_proxies_strict
+	}
+}
+
+# Redireciona para o caminho novo, mantendo os parâmetros (utm etc.).
+(para) {
+	rewrite * {args[0]}
+	redir * {uri} {args[1]}
+}
+
+:8080 {
+	header -Server
+
+	@app_barra path_regexp barra ^/app/(.+)/$
+	@mentoria path /mentoriagrupo /mentoriagrupo/
+	@calc_shopee path /calculadora/shopee /calculadora/shopee/
+	@analise path /analise /analise/
+	@interno path /crm /crm/* /email /email/*
+	@email_curto path_regexp curto ^/e/([ldpk])/([^/]+)$
+	@app path /app /app/*
+	@rastreio path /api/track /api/track/identity
+	@pixel path_regexp pixel ^/e/([^/]+)$
+
+	route {
+		route /app/ {
+			import para /app 307
+		}
+		route @app_barra {
+			import para /app/{re.barra.1} 307
+		}
+		route @analise {
+			rewrite * /analise
+			redir * https://umleogutemberg.com.br{uri} 307
+		}
+		route @mentoria {
+			import para /mentoria 307
+		}
+		route @calc_shopee {
+			import para /calculadora 308
+		}
+		route /calculadora/mercadolivre {
+			import para /calculadora/mercado-livre 308
+		}
+		route /calculadora/tiktok {
+			import para /calculadora/tiktok-shop 308
+		}
+		route @interno {
+			rewrite * /app{uri}
+			redir * {uri} 307
+		}
+
+		handle @email_curto {
+			rewrite * /app/api/email/{re.curto.1}/{re.curto.2}
+			reverse_proxy gutto-app:3000
+		}
+		handle @pixel {
+			rewrite * /functions/v1/crm-rastreio/{re.pixel.1}
+			reverse_proxy https://{$SUPABASE_REF}.supabase.co {
+				header_up Host {upstream_hostport}
+				header_up -Cookie
+			}
+		}
+		handle @app {
+			reverse_proxy gutto-app:3000 {
+				# Sem buffer: as telas do Next usam streaming.
+				flush_interval -1
+			}
+		}
+		handle @rastreio {
+			reverse_proxy rastreio:3000 {
+				header_up X-Real-IP {client_ip}
+			}
+		}
+		handle {
+			root * /site
+			encode zstd gzip
+			header {
+				Cache-Control "public, max-age=0, must-revalidate"
+				Strict-Transport-Security "max-age=63072000"
+				Access-Control-Allow-Origin "*"
+			}
+			@metodo not method GET HEAD
+			respond @metodo 405
+			@existe file {
+				try_files {path} {path}/index.html
+			}
+			handle @existe {
+				rewrite * {file_match.relative}
+				file_server
+			}
+			handle {
+				header Content-Type "text/plain; charset=utf-8"
+				respond "Página não encontrada" 404
+			}
+		}
+	}
+}

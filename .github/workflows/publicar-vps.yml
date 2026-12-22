@@ -1,0 +1,58 @@
+# Gera as imagens do site aqui (e não na VPS, para não pesar no Finance) e publica na VPS.
+# A chave de deploy só consegue rodar o deploy/vps/publicar.sh na VPS (forced command), nada mais.
+# Só com disparo manual até a virada; depois, acrescentar em "on": push: { branches: [main] }.
+# O site atual continua sendo publicado pela Vercel, sem relação com este arquivo.
+name: Publicar na VPS
+
+on:
+  workflow_dispatch:
+
+# Uma publicação por vez; a mais nova espera a anterior terminar.
+concurrency:
+  group: publicar-vps
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # Variáveis públicas (vão para o navegador): Settings > Secrets and variables > Actions > Variables.
+      - name: Gerar as imagens
+        env:
+          SUPABASE_REF: ${{ vars.SUPABASE_REF }}
+          SUPABASE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          for t in site rastreio; do
+            docker build -t "guttoecom-$t:nova" -f deploy/vps/Dockerfile --target "$t" \
+              --build-arg SUPABASE_REF="$SUPABASE_REF" --build-arg SUPABASE_KEY="$SUPABASE_KEY" .
+          done
+
+      - name: Montar o pacote
+        run: |
+          mkdir pacote
+          docker save guttoecom-site:nova guttoecom-rastreio:nova | gzip > pacote/imagens.tar.gz
+          cp deploy/vps/compose.yaml deploy/vps/publicar.sh pacote/
+
+      - name: Chave e host da VPS
+        env:
+          VPS_DEPLOY_KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_DEPLOY_KEY" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Enviar e publicar
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          tar -c -C pacote . | ssh -i ~/.ssh/deploy -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o ServerAliveInterval=30 "gutto@${VPS_HOST}" "${GITHUB_SHA}"

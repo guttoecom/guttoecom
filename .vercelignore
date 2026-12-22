@@ -4,3 +4,8 @@ logos
 .env.*
 analise/
 calculadora/*.test.cjs
+
+deploy
+.github
+.dockerignore
+.gitattributes
