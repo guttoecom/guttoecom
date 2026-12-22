@@ -1,0 +1,6 @@
+.git
+.claude
+.vercel
+.env*
+**/node_modules
+deploy/vps/dados

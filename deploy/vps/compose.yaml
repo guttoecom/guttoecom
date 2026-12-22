@@ -1,0 +1,42 @@
+# Site guttoecom.com.br na VPS, em /home/gutto/guttoecom. As imagens vêm prontas do GitHub (ver publicar.sh).
+# Não há segredos aqui: tudo o que o site usa é público. O HTTPS é do Caddy do Finance.
+name: guttoecom
+
+x-comum: &comum
+  pull_policy: never
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 100
+  networks: [caddy]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  guttoecom:
+    <<: *comum
+    image: guttoecom-site:atual
+    cpus: 0.5
+    mem_limit: 128m
+    tmpfs: ["/config:uid=1000,gid=1000", "/data:uid=1000,gid=1000", /tmp]
+    # Presa no 127.0.0.1: só para testar pela própria VPS ou por túnel SSH.
+    ports:
+      - "127.0.0.1:3002:8080"
+
+  rastreio:
+    <<: *comum
+    image: guttoecom-rastreio:atual
+    cpus: 0.5
+    mem_limit: 384m
+    tmpfs: [/tmp]
+    volumes:
+      # Base de IPs (opcional): cidades.mmdb
+      - ./dados:/dados:ro
+
+networks:
+  caddy:
+    name: gutto-finance_default
+    external: true
